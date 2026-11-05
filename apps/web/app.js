@@ -160,6 +160,7 @@ async function handleFiles(files) {
 }
 
 function refreshLibrary() {
+  RelatedWords.setVocabulary(WordRelations.vocabulary(library.files()));
   ++loadSequence;
   buildAudioIndex(library.files());
   currentFileWords = [];
@@ -401,6 +402,7 @@ function updateNav() {
 }
 
 function updateUI() {
+  if (currentView !== 'card' || !displayWords.length) RelatedWords.setWord(null);
   document.getElementById('lessonTitle').textContent = currentBookNames.length > 1 ? '混合学习' : fileMap[currentFileName] ? StudyLibrary.title(fileMap[currentFileName]) : '德语单词助手';
   document.getElementById('courseName').textContent = currentBookNames.length && currentBookNames.every(name => !fileMap[name].course) ? '我的词表' : library.current().name;
   document.getElementById('lessonCount').textContent = currentFileWords.length ? currentFileWords.length + ' 词' : '离线学习';
@@ -592,6 +594,7 @@ function renderCard(preview = false) {
   document.getElementById("cardIndexInfo").innerText = `${
     currentIndex + 1
   } / ${displayWords.length}`;
+  RelatedWords.setWord(currentMode === 'normal' || isRevealed ? word : null, pauseStudyAudio);
   updateNav();
 }
 
@@ -795,7 +798,7 @@ document.addEventListener('click', event => {
 document.addEventListener('change', event => {
   if (event.target === pointerControl || event.target.type === 'file') { pointerControl = null; focusStudy(); }
 });
-document.addEventListener('close', event => { if (event.target.tagName === 'DIALOG') focusStudy(); }, true);
+document.addEventListener('close', event => { if (event.target.tagName === 'DIALOG' && event.target.id !== 'relatedWordsDialog') focusStudy(); }, true);
 document.getElementById('wordSearch').onkeydown = event => {
   if (event.key === 'Enter') { event.preventDefault(); focusStudy(); }
 };

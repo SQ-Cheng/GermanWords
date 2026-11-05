@@ -37,6 +37,7 @@ def prepare(platform):
             html = html.replace(reference, source.name)
             shutil.copy2(source, output)
     (output / 'index.html').write_text(html, encoding='utf-8', newline='\n')
+    shutil.copy2(ROOT / 'shared/DICTIONARY.md', output)
     shutil.copytree(ROOT / 'shared/words', output / 'words')
     manifest = [dict(name=p.name, path=p.relative_to(output).as_posix())
                 for p in sorted((output / 'words').rglob('*')) if p.is_file()]

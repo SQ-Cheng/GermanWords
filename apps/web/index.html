@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../shared/progress.css" />
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/library.css" />
+  <link rel="stylesheet" href="../../shared/related-words.css" />
   <!-- platform-styles -->
 </head>
 <body>
@@ -33,7 +34,7 @@
     <!-- update-channel -->
     <div class="settings-actions"><button id="checkUpdates" hidden>检查更新</button><button id="openFeedback" hidden>意见反馈</button><button id="exportBackup">导出星标与设置</button><label for="backupInput" class="text-button">导入备份</label><input id="backupInput" type="file" accept=".json,application/json" /></div>
     <p id="updateStatus" class="sidebar-status" role="status"></p>
-    <p class="shortcut-hint">← / → 翻页 · Q 答案 · 空格星标</p>
+    <p class="shortcut-hint">← / → 翻页 · Q 答案 · 空格星标 · R 关联词</p>
     <p class="shortcut-hint app-credits">开发者：王雯鹤（清华大学语言教学中心）、成松秦（清华大学新雅书院）、徐子恒（清华大学工物系）、周赟（清华大学未央书院）、高逸飞（清华大学为先书院）<br>开发单位：清华大学语言教学中心</p>
   </aside>
   <main class="main-content" tabindex="-1">
@@ -46,7 +47,8 @@
     </div>
     <div id="app-container">
       <div id="cardViewContainer" class="card-wrapper" style="display:none">
-        <div id="cardView" class="card bg-other">
+        <div id="cardView" class="card bg-other" tabindex="-1">
+          <button id="openRelations" class="related-trigger" type="button" title="关联词（R）" aria-haspopup="dialog" hidden>关联词 · R</button>
           <button class="star-mark" aria-label="星标单词">☆</button>
           <button id="btnPrevCard" class="nav-btn" title="上一个（← 或 2）" aria-label="上一个"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
           <button id="btnNextCard" class="nav-btn" title="下一个（→ 或 4）" aria-label="下一个"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -71,6 +73,9 @@
   <script src="../../shared/audio.js"></script>
   <script src="../../shared/marks.js"></script>
   <script src="../../shared/library.js"></script>
+  <script src="../../shared/relations-data.js"></script>
+  <script src="../../shared/relations.js"></script>
+  <script src="../../shared/related-words.js"></script>
   <script src="app.js"></script>
   <script src="backup.js"></script>
   <!-- built-in library -->

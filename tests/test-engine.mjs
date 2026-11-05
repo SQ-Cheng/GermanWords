@@ -21,6 +21,7 @@ const context=vm.createContext({console,TextDecoder,Uint8Array,DataView,Blob,Res
   localStorage,location:{href:'https://appassets.androidplatform.net/assets/web/index.html'},
   setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id),btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary'),
   Feedback:{setSender(){}},
+  RelatedWords:{setWord(){}, setVocabulary(){}, open:()=>false, back:()=>false},
   Android:{getUpdateChannel:()=> 'beta',setUpdateChannel:()=>true,inflate:s=>inflateRawSync(Buffer.from(s,'base64')).toString('base64'),play(){},stopAudio(){},isSystemDark:()=>false,setDarkMode(){},setPlaybackRate(){}},
   AppTheme:{mode:'auto', getMode(){return this.mode;}, setMode(value){this.mode=value;}, setSystemDark(){}},
   window:{localStorage,Android:true}
@@ -31,6 +32,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'shared/vocabulary.js'),'utf8'),c
 vm.runInContext(fs.readFileSync(path.join(root,'shared/audio.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(root,'shared/marks.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(root,'shared/library.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(root,'shared/relations.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(web,'engine.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(web,'mobile.js'),'utf8').replace(/reloadLibrary\(\);\s*$/, ''),context);
 const reloadNativeLibrary=vm.runInContext('reloadLibrary',context);

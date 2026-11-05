@@ -4,7 +4,7 @@ def appConfig = new groovy.json.JsonSlurper().parse(rootProject.file('../../shar
 def sharedWords = rootProject.file('../../shared/words')
 def prepareSharedAssets = tasks.register('prepareSharedAssets', Sync) {
     from(sharedWords) { into 'web/words' }
-    from(rootProject.file('../../shared')) { include '*.js', '*.css', '*.json'; into 'web' }
+    from(rootProject.file('../../shared')) { include '*.js', '*.css', '*.json', 'DICTIONARY.md'; into 'web' }
     into layout.buildDirectory.dir('generated/sharedAssets')
     doLast {
         def entries = fileTree(sharedWords).files.sort { a, b -> a.path <=> b.path }.collect { file ->

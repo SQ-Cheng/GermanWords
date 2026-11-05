@@ -36,6 +36,8 @@ class WebBundle(unittest.TestCase):
             assets = PageAssets()
             assets.feed(html)
             self.assertTrue(assets.paths)
+            for name in ['relations-data.js', 'relations.js', 'related-words.js', 'related-words.css', 'DICTIONARY.md']:
+                self.assertEqual(bundle.read('GermanWords/' + name), (ROOT / 'shared' / name).read_bytes())
             for reference in assets.paths:
                 uri = urlsplit(reference)
                 self.assertFalse(uri.scheme or uri.netloc or reference.startswith('/') or '..' in Path(uri.path).parts)

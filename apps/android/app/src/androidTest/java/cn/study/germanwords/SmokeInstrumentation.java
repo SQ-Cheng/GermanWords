@@ -110,6 +110,7 @@ public class SmokeInstrumentation extends Instrumentation {
             waitIndex(2);
             tapControl("btnPrevCard");
             waitIndex(1);
+            checkRelatedWords();
             dragProgress();
             if(!"true".equals(evaluate("currentIndex>=displayWords.length*.7 && currentIndex<=displayWords.length*.9 && preferences.books[currentFileName].word===displayWords[currentIndex].id")))throw new IOException("Physical progress drag did not navigate and persist");
             for(float scale:new float[]{1f,1.3f,1.5f,2f}) {
@@ -136,6 +137,12 @@ public class SmokeInstrumentation extends Instrumentation {
                 }
                 evaluate("closeLibrary();document.getElementById('lessonTitle').scrollIntoView({block:'start'})");
                 SystemClock.sleep(100);
+                evaluate("window.relatedLayoutIndex=currentIndex;seekProgress(displayWords.findIndex(word=>word.german==='lernen'))");
+                if(!"true".equals(evaluate("RelatedWords.open()")))throw new IOException("Related words unavailable at zoom "+scale);
+                if(!"true".equals(evaluate("document.querySelectorAll('#relatedWordsContent li').length>0")))throw new IOException("Related words font test requires actual data");
+                if(!"true".equals(evaluate("(()=>{const panel=document.getElementById('relatedWordsDialog'),r=panel.getBoundingClientRect(),close=document.getElementById('closeRelations').getBoundingClientRect();return panel.scrollWidth<=panel.clientWidth+1 && r.bottom<=innerHeight+1 && Math.abs(close.width-close.height)<1})()")))throw new IOException("Related words layout at zoom "+scale);
+                if(scale==2f)screenshot("qa-related-200.png");
+                evaluate("handleAndroidBack();seekProgress(relatedLayoutIndex)");
                 evaluate("Feedback.open()");
                 if(!"true".equals(evaluate("document.getElementById('feedbackDescription').textContent==='请勿填写密码等敏感信息。'")))throw new IOException("Android feedback description must stay concise");
                 if(!"true".equals(evaluate("document.getElementById('feedbackDialog').open && document.getElementById('feedbackDialog').scrollWidth<=document.getElementById('feedbackDialog').clientWidth+1")))throw new IOException("Feedback layout at text zoom "+scale);
@@ -155,6 +162,9 @@ public class SmokeInstrumentation extends Instrumentation {
                 SystemClock.sleep(100);
                 if(!"true".equals(evaluate("innerWidth<=321 && document.querySelector('.main-content').scrollWidth<=innerWidth+1 && document.querySelector('.study-footer').getBoundingClientRect().bottom<=innerHeight+1")))throw new IOException("320dp card layout at text zoom "+scale);
                 if(!"true".equals(evaluate("(()=>{const word=document.getElementById('cardGerman');return word.scrollWidth<=word.clientWidth+1 && getComputedStyle(word).whiteSpace==='nowrap'})()")))throw new IOException("320dp longest word must fit on one line at zoom "+scale);
+                evaluate("RelatedWords.open()");
+                if(!"true".equals(evaluate("document.getElementById('relatedWordsDialog').scrollWidth<=document.getElementById('relatedWordsDialog').clientWidth+1")))throw new IOException("320dp related words overflow at zoom "+scale);
+                evaluate("handleAndroidBack()");
                 evaluate("switchView('list');document.getElementById('modeSelect').value='test-de';changeMode()");
                 if(!"true".equals(evaluate("document.getElementById('wordTable').getBoundingClientRect().right<=innerWidth+1")))throw new IOException("320dp list layout at text zoom "+scale);
                 evaluate("switchView('card');document.getElementById('modeSelect').value='normal';changeMode()");
@@ -306,6 +316,57 @@ public class SmokeInstrumentation extends Instrumentation {
         float end=location[0]+activity.web.getWidth()*.2f;
         float y=location[1]+activity.web.getHeight()*.6f;
         drag(start,end,y);
+    }
+    private void swipeCardVertically(int distance) throws Exception {
+        int[] location=new int[2];
+        runOnMainSync(() -> activity.web.getLocationOnScreen(location));
+        float scale=activity.web.getWidth()/Float.parseFloat(evaluate("innerWidth"));
+        float x=location[0]+Float.parseFloat(evaluate("(()=>{const r=document.querySelector('.card-body').getBoundingClientRect();return r.left+r.width/2})()"))*scale;
+        float y=location[1]+Float.parseFloat(evaluate("(()=>{const r=document.querySelector('.card-body').getBoundingClientRect();return "+(distance<0?"r.bottom-40":"r.top+80")+"})()"))*scale;
+        try(InputStream result=new android.os.ParcelFileDescriptor.AutoCloseInputStream(getUiAutomation().executeShellCommand(
+                "input swipe "+Math.round(x)+" "+Math.round(y)+" "+Math.round(x)+" "+Math.round(y+distance*scale)+" 300"))) {
+            while(result.read()!=-1) { }
+        }
+        SystemClock.sleep(200);
+    }
+    private void checkRelatedWords() throws Exception {
+        String index=evaluate("currentIndex");
+        evaluate("seekProgress(displayWords.findIndex(word=>word.german==='lernen'));window.relationSnapshot=JSON.stringify({index:currentIndex,marks:store.readAll(),preferences:localStorage.getItem(PREF_KEY)});document.querySelector('.card-body').scrollTop=100000");
+        swipeCardVertically(-100);
+        if(!"true".equals(evaluate("document.getElementById('relatedWordsDialog').open && document.getElementById('relatedWordsTitle').textContent==='lernen' && document.getElementById('relatedWordsContent').textContent.includes('gelernt') && JSON.stringify({index:currentIndex,marks:store.readAll(),preferences:localStorage.getItem(PREF_KEY)})===relationSnapshot && currentAudio===null && autoPlayTimer===null")))throw new IOException("Physical upward gesture did not open silently or altered learning state");
+        screenshot("qa-related-words.png");
+        sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+        SystemClock.sleep(150);
+        if(!"false".equals(evaluate("document.getElementById('relatedWordsDialog').open")))throw new IOException("System Back did not close related words");
+        evaluate("RelatedWords.setWord({german:'fahren*',type:'动词'},pauseStudyAudio);RelatedWords.open()");
+        boolean highlighted=false;
+        for(int i=0;i<50;i++) {
+            if("true".equals(evaluate("Array.from(document.querySelectorAll('#relatedWordsContent li.known-word')).some(item=>item.querySelector('strong').textContent==='Fahrt')"))) { highlighted=true;break; }
+            SystemClock.sleep(100);
+        }
+        if(!highlighted)throw new IOException("Words in the full course library are not highlighted");
+        if(!"true".equals(evaluate("!document.getElementById('relatedWordsContent').textContent.includes('词库已有') && !document.querySelector('#relatedWordsDialog .dictionary-credit') && document.querySelector('.sidebar').lastElementChild.classList.contains('dictionary-credit') && document.querySelector('.dictionary-credit summary').textContent==='来源与许可'")))throw new IOException("Related words must only use visual highlights; attribution belongs at the menu bottom");
+        screenshot("qa-related-highlight.png");
+        evaluate("handleAndroidBack();renderCard(true)");
+        evaluate("openLibrary();document.getElementById('dictionaryCreditSummary').scrollIntoView({block:'center'})");
+        SystemClock.sleep(300);
+        tapControl("dictionaryCreditSummary");
+        for(int i=0;i<30 && !"true".equals(evaluate("document.getElementById('dictionaryCredit').open"));i++)SystemClock.sleep(50);
+        if(!"true".equals(evaluate("document.getElementById('dictionaryCredit').open && document.getElementById('dictionaryCredit').textContent.includes('legalcode') && document.getElementById('dictionaryCredit').textContent.includes('SHA-256') && document.getElementById('library').scrollWidth<=innerWidth+1")))throw new IOException("Menu attribution did not expand completely or overflowed: "+evaluate("JSON.stringify({open:document.getElementById('dictionaryCredit').open,width:document.getElementById('library').scrollWidth,viewport:innerWidth,summary:document.getElementById('dictionaryCreditSummary').getBoundingClientRect(),focus:document.hasFocus()})"));
+        evaluate("document.getElementById('dictionaryCredit').open=false;closeLibrary()");
+        swipeCardVertically(100);
+        if(!"false".equals(evaluate("document.getElementById('relatedWordsDialog').open")))throw new IOException("Downward gesture opened related words");
+        evaluate("document.getElementById('cardExample').textContent='长例句 '.repeat(350);document.getElementById('exampleArea').style.display='';document.querySelector('.card-body').scrollTop=0");
+        swipeCardVertically(-100);
+        if(!"true".equals(evaluate("!document.getElementById('relatedWordsDialog').open && document.querySelector('.card-body').scrollTop>0")))throw new IOException("Long card should scroll before opening related words");
+        evaluate("document.querySelector('.card-body').scrollTop=100000");
+        swipeCardVertically(-100);
+        if(!"true".equals(evaluate("document.getElementById('relatedWordsDialog').open")))throw new IOException("Upward gesture at content end did not open related words");
+        tapControl("closeRelations");
+        evaluate("currentMode='test-zh';isRevealed=false;renderCard(true);document.querySelector('.card-body').scrollTop=100000");
+        swipeCardVertically(-100);
+        if(!"true".equals(evaluate("!document.getElementById('relatedWordsDialog').open && document.getElementById('openRelations').hidden")))throw new IOException("Related words leaked a self-test answer");
+        evaluate("currentMode='normal';seekProgress("+index+")");
     }
     private void dragProgress() throws Exception {
         int[] location=new int[2];

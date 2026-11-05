@@ -125,6 +125,7 @@
 
       // === 核心逻辑 ===
       function refreshLibrary() {
+        RelatedWords.setVocabulary(WordRelations.vocabulary(library.files(), inflateXlsx));
         ++loadSequence;
         buildAudioIndex(library.files());
         currentFileWords = [];
@@ -353,6 +354,7 @@
       }
 
       function updateUI() {
+        if (currentView !== 'card' || !displayWords.length) RelatedWords.setWord(null);
         const markedCount = currentFileWords.filter((w) => w.marked).length;
         document.getElementById(
           "btnFilter"
@@ -542,6 +544,7 @@
         document.getElementById("cardIndexInfo").innerText = `${
           currentIndex + 1
         } / ${displayWords.length}`;
+        RelatedWords.setWord(currentMode === 'normal' || isRevealed ? word : null, pauseStudyAudio);
       }
 
       function renderList() {

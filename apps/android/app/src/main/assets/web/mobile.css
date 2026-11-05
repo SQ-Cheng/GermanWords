@@ -117,3 +117,6 @@ tr.marked{border-color:var(--mark)}
 
 .card .nav-btn{grid-row:1;touch-action:manipulation;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;background:var(--surface-soft);line-height:1}
 #btnPrevCard{grid-column:1}#btnNextCard{grid-column:3}
+.related-trigger{top:14px;left:14px;min-height:44px}
+.card-body{padding-top:48px}
+#relatedWordsDialog{width:100%;margin:auto auto 0;border-radius:24px 24px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom));font-size:16px}

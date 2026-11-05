@@ -47,4 +47,25 @@ for (const [word, entries] of Object.entries(data.entries)) {
   relations.lookup({german:word},data);
 }
 assert.equal(JSON.stringify(data), before, 'queries must not mutate the shared dictionary');
+let reads=0;
+context.WordParser = {
+  read:async file=>{reads++;if(file.broken)throw Error('unreadable');return file.words;},
+  parseSheets:words=>({words})
+};
+const readIndex=relations.vocabulary([
+  {name:'german1.xlsx',words:[{german:'fahren*',type:'动词'},{german:'Fahrt',type:'名词'}]},
+  {name:'german2.xlsx',words:[{german:'Erfahrung',type:'名词'}]},
+  {name:'custom.xlsx',words:[{german:'Lernen',type:'名词'}]},
+  {name:'broken.xlsx',broken:true}, {name:'audio.mp3'}
+]);
+const index=await readIndex();
+assert.equal(await readIndex(),index,'index is reused until the library changes');
+assert.equal(reads,4,'only workbooks are parsed, once per snapshot');
+for(const word of ['Fahrt','Erfahrung','Lernen'])assert.equal(relations.isKnown({word,pos:['noun']},index),true);
+assert.equal(relations.isKnown({word:'fahren',pos:['verb']},index),true);
+assert.equal(relations.isKnown({word:'Lernen',pos:['verb']},index),false);
+assert.equal(relations.isKnown({word:'lernen',pos:['noun']},index),false);
+assert.equal(relations.isKnown({word:'Masse'},index),false);
+const replaced=await relations.vocabulary([{name:'new.xlsx',words:[{german:'neu'}]}])();
+assert.equal(relations.isKnown({word:'Lernen',pos:['noun']},replaced),false,'removed imports cannot leave stale highlights');
 console.log('PASS: sourced principal parts and irregular plurals, direct derivations, exact Unicode/case/POS/gender lookup, no guessed words, and immutable data.');

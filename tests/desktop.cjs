@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
     const initial = await page.evaluate(() => ({marks:localStorage.getItem(MarkStore.key), theme:localStorage.getItem('german_theme_v1'), rate:Playback.getRate()}));
     try {
       await require('./course-ui.cjs')(page);
+      await require('./relations-ui.cjs')(page);
       const totals = await page.evaluate(async () => {
         let words = 0, audio = 0;
         for (const name of Object.keys(fileMap)) {

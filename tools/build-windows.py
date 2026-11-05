@@ -10,7 +10,7 @@ output, config, manifest = prepare('windows')
 # Their old launcher/updater files stay in place when this compatibility ZIP is applied.
 with zipfile.ZipFile(output.parent / 'GermanWords-Legacy-Migration.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     for file in sorted(output.iterdir()):
-        if file.suffix in {'.html', '.js', '.css'}:
+        if file.suffix in {'.html', '.js', '.css'} or file.name == 'DICTIONARY.md':
             archive.write(file, 'De_words_helper.html' if file.name == 'index.html' else file.name)
     archive.write(root / 'shared/app-config.json', 'app-config.json')
     archive.writestr('MIGRATION.txt', 'Extract into your existing Windows HTML folder, replacing application files.\nOpen De_words_helper.html at its ORIGINAL path in the ORIGINAL browser.\nExport stars/settings, then import the JSON into the desktop app.\nYour words folder is not included or changed.\n')

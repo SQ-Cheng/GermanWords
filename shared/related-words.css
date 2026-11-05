@@ -1,0 +1,23 @@
+.related-trigger{position:absolute;top:18px;left:18px;font-size:13px;min-height:36px;padding:6px 10px;color:var(--muted);background:var(--glass);border:1px solid var(--border);border-radius:12px;z-index:1}
+.related-trigger[hidden]{display:none}
+#relatedWordsDialog{width:min(600px,calc(100vw - 32px));max-width:none;max-height:80vh;max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:22px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:24px;font-size:15px;text-align:left}
+#relatedWordsDialog::backdrop{background:var(--scrim)}
+.related-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.related-heading p{margin:0;color:var(--muted);font-size:.85em}
+#relatedWordsTitle{margin:4px 0 0;font-size:1.5em;overflow-wrap:anywhere}
+#closeRelations{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--surface-soft);font:inherit;font-size:24px;line-height:1}
+#relatedWordsContent section{padding:12px 0;border-bottom:1px solid var(--border)}
+#relatedWordsContent h3{margin:0 0 8px;color:var(--muted);font-size:.9em;font-weight:500}
+#relatedWordsContent h4{margin:12px 0 6px;font-size:1em}
+#relatedWordsContent ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+#relatedWordsContent li{padding:8px 12px;background:var(--surface-soft);border:1px solid transparent;border-radius:12px;max-width:100%;overflow-wrap:anywhere}
+#relatedWordsContent li strong{font-weight:550}
+#relatedWordsContent li span{display:block;font-size:.8em;color:var(--muted)}
+#relatedWordsContent details{margin-top:12px;color:var(--muted);font-size:.85em}
+#relatedWordsContent p{margin:8px 0;overflow-wrap:anywhere}
+#relatedWordsDialog summary{cursor:pointer}
+#relatedWordsContent .known-word{border-color:var(--primary-color)}
+#relatedWordsContent .known-word strong{color:var(--primary-color);font-weight:750}
+.dictionary-credit{flex-shrink:0;margin-top:16px;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.dictionary-credit summary{cursor:pointer;width:fit-content;min-height:44px;padding:12px 0}
+.dictionary-credit p{white-space:pre-line;margin:8px 0}

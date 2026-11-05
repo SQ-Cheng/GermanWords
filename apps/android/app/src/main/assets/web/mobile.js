@@ -74,7 +74,7 @@ function closeLibrary() {
   document.getElementById('library').classList.remove('open');
   document.getElementById('scrim').classList.remove('open');
 }
-function handleAndroidBack() { if (typeof Feedback !== 'undefined' && Feedback.back()) return true; if (libraryOpen) { closeLibrary(); return true; } return false; }
+function handleAndroidBack() { if (RelatedWords.back()) return true; if (typeof Feedback !== 'undefined' && Feedback.back()) return true; if (libraryOpen) { closeLibrary(); return true; } return false; }
 function setImportBusy(busy) {
   importBusy = busy;
   document.querySelectorAll('.btn-group button').forEach(b => b.disabled = busy);
@@ -174,25 +174,32 @@ function seekProgress(value) {
     document.querySelectorAll('#wordTable tbody tr')[currentIndex].scrollIntoView({block:'nearest'});
   }
 }
-// Touch gestures ignore taps on controls and vertical scrolling inside long cards.
+// Only a new upward swipe at the end of the content opens related words.
 let touchStart = null;
 let suppressTap = false;
 const card = document.getElementById('cardView');
 card.addEventListener('touchstart', e => {
   if (e.target.closest('button') || e.touches.length !== 1) { touchStart = null; return; }
-  touchStart = { x:e.touches[0].clientX, y:e.touches[0].clientY };
+  const body = card.querySelector('.card-body');
+  touchStart = { x:e.touches[0].clientX, y:e.touches[0].clientY,
+    atEnd:body.scrollTop + body.clientHeight >= body.scrollHeight - 2 };
 }, {passive:true});
 card.addEventListener('touchend', e => {
   if (!touchStart || !e.changedTouches.length) return;
   const dx = e.changedTouches[0].clientX - touchStart.x;
   const dy = e.changedTouches[0].clientY - touchStart.y;
+  const atEnd = touchStart.atEnd;
   touchStart = null;
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
     suppressTap = true;
     if (dx < 0) nextCard(); else prevCard();
     setTimeout(() => suppressTap = false, 350);
+  } else if (atEnd && dy < -70 && -dy > Math.abs(dx) * 1.5 && RelatedWords.open()) {
+    suppressTap = true;
+    setTimeout(() => suppressTap = false, 350);
   }
 }, {passive:true});
+card.addEventListener('touchcancel', () => { touchStart = null; });
 card.addEventListener('click', e => { if (suppressTap) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseStudyAudio(); });
 
