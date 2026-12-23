@@ -51,6 +51,10 @@ const server = http.createServer((request,response) => {
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/web/index.html`);
     await page.waitForFunction(()=>typeof currentFileWords!=='undefined' && currentFileWords.length===65);
     await page.evaluate(()=>{autoPlayEnabled=false;pauseStudyAudio();});
+    await page.locator('#openRelations').tap();
+    await page.locator('#relatedWordsDialog').waitFor({state:'visible',timeout:2000});
+    await page.locator('#closeRelations').tap();
+    await page.locator('#relatedWordsDialog').waitFor({state:'hidden',timeout:2000});
     const cdp = await context.newCDPSession(page);
     async function swipe(dx,dy) {
       const box=await page.locator('.card-body').boundingBox();
@@ -59,6 +63,8 @@ const server = http.createServer((request,response) => {
       for(let step=1;step<=8;step++) {
         await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*step/8,y:y+dy*step/8}]});
       }
+      // End the horizontal swipe at rest. Chromium consumes a tap to stop a fling.
+      if (dx) await page.waitForTimeout(160);
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     }
     await page.evaluate(()=>{document.querySelector('.card-body').scrollTop=0;});
@@ -73,6 +79,9 @@ const server = http.createServer((request,response) => {
     assert.equal(await page.evaluate(()=>handleAndroidBack()),true);
     assert.equal(await page.locator('#relatedWordsDialog').isVisible(),false);
     await swipe(-100,0);
+    await page.locator('#openRelations').tap();
+    await page.locator('#relatedWordsDialog').waitFor({state:'visible',timeout:2000});
+    await page.locator('#closeRelations').click();
     assert.equal(await page.evaluate(()=>currentIndex),before.index+1,'horizontal navigation stays available');
     await page.evaluate(()=>{
       document.getElementById('cardExample').textContent='长例句 '.repeat(350);

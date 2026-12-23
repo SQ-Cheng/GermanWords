@@ -139,7 +139,7 @@ public class SmokeInstrumentation extends Instrumentation {
                 SystemClock.sleep(100);
                 evaluate("window.relatedLayoutIndex=currentIndex;seekProgress(displayWords.findIndex(word=>word.german==='lernen'))");
                 if(!"true".equals(evaluate("RelatedWords.open()")))throw new IOException("Related words unavailable at zoom "+scale);
-                if(!"true".equals(evaluate("document.querySelectorAll('#relatedWordsContent li').length>0")))throw new IOException("Related words font test requires actual data");
+                if(!"true".equals(evaluate("document.querySelectorAll('#relatedWordsContent > p strong').length===2")))throw new IOException("Related words font test requires actual data");
                 if(!"true".equals(evaluate("(()=>{const panel=document.getElementById('relatedWordsDialog'),r=panel.getBoundingClientRect(),close=document.getElementById('closeRelations').getBoundingClientRect();return panel.scrollWidth<=panel.clientWidth+1 && r.bottom<=innerHeight+1 && Math.abs(close.width-close.height)<1})()")))throw new IOException("Related words layout at zoom "+scale);
                 if(scale==2f)screenshot("qa-related-200.png");
                 evaluate("handleAndroidBack();seekProgress(relatedLayoutIndex)");
@@ -333,15 +333,15 @@ public class SmokeInstrumentation extends Instrumentation {
         String index=evaluate("currentIndex");
         evaluate("seekProgress(displayWords.findIndex(word=>word.german==='lernen'));window.relationSnapshot=JSON.stringify({index:currentIndex,marks:store.readAll(),preferences:localStorage.getItem(PREF_KEY)});document.querySelector('.card-body').scrollTop=100000");
         swipeCardVertically(-100);
-        if(!"true".equals(evaluate("document.getElementById('relatedWordsDialog').open && document.getElementById('relatedWordsTitle').textContent==='lernen' && document.getElementById('relatedWordsContent').textContent.includes('gelernt') && JSON.stringify({index:currentIndex,marks:store.readAll(),preferences:localStorage.getItem(PREF_KEY)})===relationSnapshot && currentAudio===null && autoPlayTimer===null")))throw new IOException("Physical upward gesture did not open silently or altered learning state");
+        if(!"true".equals(evaluate("document.getElementById('relatedWordsDialog').open && document.getElementById('relatedWordsTitle').textContent==='lernen' && document.getElementById('relatedWordsContent').innerText.includes('gelernt') && !document.querySelector('#relatedWordsContent > details').open && JSON.stringify({index:currentIndex,marks:store.readAll(),preferences:localStorage.getItem(PREF_KEY)})===relationSnapshot && currentAudio===null && autoPlayTimer===null")))throw new IOException("Physical upward gesture did not open silently or altered learning state");
         screenshot("qa-related-words.png");
         sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
         SystemClock.sleep(150);
         if(!"false".equals(evaluate("document.getElementById('relatedWordsDialog').open")))throw new IOException("System Back did not close related words");
-        evaluate("RelatedWords.setWord({german:'fahren*',type:'动词'},pauseStudyAudio);RelatedWords.open()");
+        evaluate("RelatedWords.setWord({german:'fahren*',type:'动词'},pauseStudyAudio);RelatedWords.open();document.querySelector('#relatedWordsContent > details > summary').click()");
         boolean highlighted=false;
         for(int i=0;i<50;i++) {
-            if("true".equals(evaluate("Array.from(document.querySelectorAll('#relatedWordsContent li.known-word')).some(item=>item.querySelector('strong').textContent==='Fahrt')"))) { highlighted=true;break; }
+            if("true".equals(evaluate("Array.from(document.querySelectorAll('#relatedWordsContent li.known-word')).some(item=>item.offsetHeight>0 && item.querySelector('strong').textContent==='Fahrt')"))) { highlighted=true;break; }
             SystemClock.sleep(100);
         }
         if(!highlighted)throw new IOException("Words in the full course library are not highlighted");

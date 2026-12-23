@@ -176,7 +176,6 @@ function seekProgress(value) {
 }
 // Only a new upward swipe at the end of the content opens related words.
 let touchStart = null;
-let suppressTap = false;
 const card = document.getElementById('cardView');
 card.addEventListener('touchstart', e => {
   if (e.target.closest('button') || e.touches.length !== 1) { touchStart = null; return; }
@@ -191,16 +190,13 @@ card.addEventListener('touchend', e => {
   const atEnd = touchStart.atEnd;
   touchStart = null;
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-    suppressTap = true;
     if (dx < 0) nextCard(); else prevCard();
-    setTimeout(() => suppressTap = false, 350);
+    if (e.cancelable) e.preventDefault();
   } else if (atEnd && dy < -70 && -dy > Math.abs(dx) * 1.5 && RelatedWords.open()) {
-    suppressTap = true;
-    setTimeout(() => suppressTap = false, 350);
+    if (e.cancelable) e.preventDefault();
   }
-}, {passive:true});
+}, {passive:false});
 card.addEventListener('touchcancel', () => { touchStart = null; });
-card.addEventListener('click', e => { if (suppressTap) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseStudyAudio(); });
 
 function exportStudyBackup() {
