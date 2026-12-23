@@ -3,6 +3,13 @@ const WordRelations = (() => {
   function key(value) {
     return String(value || '').normalize('NFC').trim().replace(/\*+$/, '').trim();
   }
+  // Course verbs mark separable prefixes, reflexives and complements.
+  function headword(word) {
+    const name = key(word.german);
+    if (!parts(word.type).includes('verb')) return name;
+    return name.replace(/^(?:sich|\(sich\)) /, '').replace(/ (?:[a-zäöü/]+\+[AD]\.|als\/zu)$/, '')
+      .replace(/^Leid\/tun$/, 'leidtun').replace(/^([a-zäöüß]+)\/([a-zäöüß]+)$/, '$1$2');
+  }
   function parts(type) {
     return [
       ['noun', /名词|substantiv|\bnoun\b/i], ['verb', /动词|\bverb\b/i],
@@ -14,12 +21,53 @@ const WordRelations = (() => {
   function lookup(word, data) {
     if (!word) return [];
     const types = parts(word.type);
-    const name = key(word.german);
+    const name = headword(word);
     const entries = Object.prototype.hasOwnProperty.call(data.entries, name) ? data.entries[name] : [];
     return entries.filter(entry =>
       (!types.length || types.includes(entry.pos)) &&
       !(entry.pos === 'noun' && ['der', 'die', 'das'].includes(word.gender) &&
         entry.genders.length && !entry.genders.includes(word.gender)));
+  }
+  // Common prepositions, including those in imported books without a dictionary entry.
+  function governedCase(name) {
+    if (name === 'als') return '与所指成分同格';
+    if ('an auf hinter in neben über unter vor zwischen'.split(' ').includes(name)) return '第三格 / 第四格';
+    if ('aus bei mit nach seit von zu gegenüber außer'.split(' ').includes(name)) return '第三格';
+    if ('bis durch für gegen ohne um wider'.split(' ').includes(name)) return '第四格';
+    if ('innerhalb außerhalb aufgrund'.split(' ').includes(name)) return '第二格';
+    if ('wegen trotz während statt anstatt'.split(' ').includes(name)) return '通常第二格，也可用第三格';
+    return '';
+  }
+  // The course distinguishes these senses. Other variants remain in the full entry.
+  const courseParticiples = new Map([
+    ['heißen', 'geheißen'], ['um/ziehen', 'umgezogen'], ['wiederholen', 'wiederholt'],
+    ['sich bewegen', 'bewegt'], ['sich unterhalten', 'unterhalten']
+  ]);
+  function grammar(word, entries) {
+    const result = [];
+    const types = parts(word.type);
+    const governed = (!word.type || types.includes('prep')) && governedCase(key(word.german));
+    if (governed) result.push(['支配格', governed]);
+    const preferred = courseParticiples.get(key(word.german));
+    const selected = preferred ? entries.filter(entry => entry.forms.some(form =>
+      form.label === '第二分词' && form.word === preferred)) : entries;
+    for (const [source, label] of [
+      ['复数（主格）', '复数'], ['阳性弱变化（单数二、三、四格）', '阳性弱变化（单数二、三、四格）'],
+      ['现在时（er/sie/es）', '第三人称单数（现在时）'], ['第二分词', '第二分词'],
+      ['比较级', '比较级'], ['最高级', '最高级']
+    ]) {
+      const values = new Set();
+      for (const entry of selected) {
+        const form = entry.forms.find(form => form.label === source);
+        if (form) values.add(form.word);
+      }
+      if (source === '复数（主格）' && !values.size && types.includes('noun')) {
+        if (word.plural === '（复数）') values.add(key(word.german));
+        if (/^-(n|en|e|er|s)$/.test(word.plural)) values.add(key(word.german) + word.plural.slice(1));
+      }
+      if (values.size) result.push([label, [...values].join(' / ')]);
+    }
+    return result;
   }
   // A lazy snapshot of both courses and the current imports; reset on library refresh.
   function vocabulary(files, inflateRaw) {
@@ -30,7 +78,7 @@ const WordRelations = (() => {
         try {
           const parsed = WordParser.parseSheets(await WordParser.read(file, inflateRaw));
           for (const word of parsed.words) {
-            const name = key(word.german);
+            const name = headword(word);
             if (!index.has(name)) index.set(name, new Set());
             for (const type of parts(word.type)) index.get(name).add(type);
           }
@@ -43,5 +91,5 @@ const WordRelations = (() => {
     const types = index.get(key(word.word));
     return !!types && (!word.pos?.length || !types.size || word.pos.some(type => types.has(type)));
   }
-  return {key, lookup, vocabulary, isKnown};
+  return {key, headword, lookup, grammar, vocabulary, isKnown};
 })();

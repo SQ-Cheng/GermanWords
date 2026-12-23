@@ -54,6 +54,10 @@ module.exports = async function checkRelatedWords(page) {
       RelatedWords.setWord({german:'fahren*',type:'动词'});
       RelatedWords.open();
     });
+    const panel = page.locator('#relatedWordsContent');
+    assert.deepEqual(await panel.locator(':scope > p strong').allTextContents(), ['fährt', 'gefahren']);
+    assert.equal(await panel.locator('li:visible').count(), 0);
+    await panel.locator(':scope > details > summary').click();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#relatedWordsContent li.known-word')).some(item=>item.querySelector('strong').textContent==='Fahrt'));
     assert.equal(await page.locator('#relatedWordsContent').getByText('词库已有').count(),0);
     const contrast=await page.locator('#relatedWordsContent li.known-word strong').first().evaluate(word=>({color:getComputedStyle(word).color,weight:getComputedStyle(word).fontWeight}));

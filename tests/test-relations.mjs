@@ -26,6 +26,21 @@ assert.ok(lookup('Mund', '名词', 'die').every(entry => entry.genders.includes(
 assert.ok(lookup('Freund', '名词', 'der')[0].forms.some(form => form.word === 'Freunde'));
 assert.ok(lookup('Anzug', '名词', 'der')[0].forms.some(form => form.word === 'Anzüge'));
 assert.deepEqual(Array.from(lookup('gut', '形容词/副词')[0].forms, form => form.word), ['besser','am besten']);
+const summary = (german, type, gender) => Object.fromEntries(relations.grammar({german, type}, lookup(german, type, gender)));
+assert.deepEqual(summary('Mensch', '名词', 'der'), {复数:'Menschen', '阳性弱变化（单数二、三、四格）':'Menschen'});
+assert.deepEqual(summary('Vorname', '名词', 'der'), {复数:'Vornamen'});
+assert.deepEqual(summary('Herr', '名词', 'der'), {复数:'Herren', '阳性弱变化（单数二、三、四格）':'Herrn'});
+for (const [word, present, participle] of [
+  ['fahren*','fährt','gefahren'], ['regnen','regnet','geregnet'], ['um/ziehen','zieht um','umgezogen'],
+  ['sich vor/bereiten auf+A.','bereitet vor','vorbereitet'], ['sehen*','sieht','gesehen']
+]) assert.deepEqual(summary(word, '动词'), {'第三人称单数（现在时）':present, 第二分词:participle});
+assert.deepEqual(summary('zu', '副词'), {});
+assert.deepEqual(summary('zu', '副词/介词/小品词'), {支配格:'第三格'});
+assert.deepEqual(summary('in', '介词'), {支配格:'第三格 / 第四格'});
+assert.deepEqual(summary('für', '介词'), {支配格:'第四格'});
+assert.deepEqual(summary('als', '连词/介词'), {支配格:'与所指成分同格'});
+assert.equal(relations.grammar({german:'Versichertenkarte',type:'名词',plural:'-n'}, [])[0][1], 'Versichertenkarten');
+assert.equal(relations.grammar({german:'Obst',type:'名词',plural:'—'}, []).length, 0);
 const fixture = {entries:{arm:[{pos:'adj',genders:[]},{pos:'verb',genders:[]}],
   gerade:[{pos:'adv',genders:[]},{pos:'verb',genders:[]}]}};
 assert.equal(relations.lookup({german:'arm',type:'形容词'},fixture).length,1);

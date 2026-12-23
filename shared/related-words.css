@@ -13,7 +13,11 @@
 #relatedWordsContent li{padding:8px 12px;background:var(--surface-soft);border:1px solid transparent;border-radius:12px;max-width:100%;overflow-wrap:anywhere}
 #relatedWordsContent li strong{font-weight:550}
 #relatedWordsContent li span{display:block;font-size:.8em;color:var(--muted)}
-#relatedWordsContent details{margin-top:12px;color:var(--muted);font-size:.85em}
+#relatedWordsContent>p span{display:block;color:var(--muted);font-size:.85em}
+#relatedWordsContent>p strong{font-size:1.15em}
+#relatedWordsContent>details{margin-top:16px}
+#relatedWordsContent>details>summary{color:var(--muted)}
+#relatedWordsContent section details{margin-top:12px;color:var(--muted);font-size:.85em}
 #relatedWordsContent p{margin:8px 0;overflow-wrap:anywhere}
 #relatedWordsDialog summary{cursor:pointer}
 #relatedWordsContent .known-word{border-color:var(--primary-color)}

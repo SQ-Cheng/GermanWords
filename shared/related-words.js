@@ -54,9 +54,17 @@ const RelatedWords = (() => {
     content.replaceChildren();
     const entries = WordRelations.lookup(current, WordRelationsData);
     const rows = [];
-    if (!entries.length) text('p', '暂无可用的关联词。', content);
+    const grammar = WordRelations.grammar(current, entries);
+    if (!entries.length && !grammar.length) text('p', '暂无可用的关联词。', content);
+    for (const [label, value] of grammar) {
+      const line = text('p', '', content);
+      text('span', label, line);
+      text('strong', value, line);
+    }
+    const more = entries.length ? text('details', '', content) : null;
+    if (more) text('summary', '更多词形与关联词', more);
     for (const entry of entries) {
-      const section = text('section', '', content);
+      const section = text('section', '', more);
       text('h3', [parts[entry.pos] || entry.pos, ...entry.genders].join(' · '), section);
       list('词形', entry.forms, section, rows);
       list('派生与构词', entry.derived, section, rows);

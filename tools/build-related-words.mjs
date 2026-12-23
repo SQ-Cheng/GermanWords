@@ -20,7 +20,7 @@ for (const course of ['german1', 'german2']) {
   for (const name of fs.readdirSync(directory).filter(name => name.endsWith('.xlsx')).sort()) {
     const bytes = fs.readFileSync(path.join(directory, name));
     const sheets = await parser.read({arrayBuffer:async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)}, inflateRawSync);
-    for (const word of parser.parseSheets(sheets).words) targets.add(relations.key(word.german));
+    for (const word of parser.parseSheets(sheets).words) targets.add(relations.headword(word));
   }
 }
 
@@ -36,7 +36,7 @@ function formLabel(form, pos) {
   if (form.source) return ''; // The main table already supplies concise principal parts.
   if (tags.has('auxiliary') && ['haben', 'sein'].includes(form.form)) return '完成时助动词';
   if (tags.has('participle-2') || (tags.has('participle') && tags.has('perfect'))) return '第二分词';
-  if (tags.has('present') && (form.pronouns || []).includes('er')) return '现在时（er/sie/es）';
+  if (tags.has('present') && (form.pronouns || []).some(p => p === 'er' || p === 'es')) return '现在时（er/sie/es）';
   if (tags.has('past') && (form.pronouns || []).includes('ich')) return '过去时（ich）';
   return '';
 }
@@ -50,6 +50,16 @@ function forms(row) {
     if (form.raw_tags?.length) value.note = form.raw_tags.join(' · ');
     const id = JSON.stringify(value);
     if (!seen.has(id)) { seen.add(id); result.push(value); }
+  }
+  // Check all three oblique singular cases, excluding mixed nouns such as Vorname.
+  if (row.pos === 'noun' && row.tags?.includes('masculine')) {
+    const singular = (row.forms || []).filter(form => form.tags?.includes('singular'));
+    for (const word of [row.word + 'n', row.word + 'en']) {
+      if (['genitive', 'dative', 'accusative'].every(tag => singular.some(form => form.form === word && form.tags.includes(tag)))) {
+        result.push({word, label:'阳性弱变化（单数二、三、四格）'});
+        break;
+      }
+    }
   }
   return result;
 }
