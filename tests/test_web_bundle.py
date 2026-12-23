@@ -50,7 +50,7 @@ class WebBundle(unittest.TestCase):
             expected = {p.relative_to(ROOT / 'shared').as_posix(): p for p in (ROOT / 'shared/words').rglob('*') if p.is_file()}
             self.assertEqual({item['path'] for item in manifest}, set(expected))
             books = [item for item in manifest if item['path'].lower().endswith('.xlsx')]
-            self.assertEqual(len(books), 17)
+            self.assertEqual(len(books), 18)
             self.assertEqual(sum(item['path'].endswith('.mp3') for item in manifest), 459)
             for item in manifest:
                 original = expected[item['path']].read_bytes()

@@ -219,7 +219,11 @@ const WordParser = (function () {
     const parts = zipEntries(u8);
     async function partText(name) {
       const entry = parts.get(name);
-      return entry ? utf8.decode(await readEntry(u8, entry, inflateRaw)) : null;
+      if (!entry) return null;
+      // SpreadsheetML may use an explicit namespace prefix instead of the default.
+      const xml = utf8.decode(await readEntry(u8, entry, inflateRaw));
+      const prefix = /xmlns:([\w-]+)="http:\/\/schemas\.openxmlformats\.org\/spreadsheetml\/2006\/main"/.exec(xml);
+      return prefix ? xml.replaceAll("<" + prefix[1] + ":", "<").replaceAll("</" + prefix[1] + ":", "</") : xml;
     }
     const sharedXml = await partText("xl/sharedStrings.xml");
     const shared = sharedXml ? parseSharedStrings(sharedXml) : [];

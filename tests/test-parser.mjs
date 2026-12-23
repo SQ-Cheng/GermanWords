@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const context = vm.createContext({TextDecoder, Uint8Array, DataView, Blob, Response, DecompressionStream});
 const parser = vm.runInContext(fs.readFileSync(path.join(root, 'shared/parser.js'), 'utf8') + '\nWordParser;', context);
 const plain = value => JSON.parse(JSON.stringify(value));
-const counts = [65, 54, 65, 71, 58, 60, 40, 47];
+const counts = [65, 54, 65, 71, 58, 60, 40, 63, 47];
 const books = fs.readdirSync(path.join(root, 'shared/words/german1')).filter(name => name.endsWith('.xlsx')).sort();
 assert.equal(books.length, counts.length);
 let total = 0;

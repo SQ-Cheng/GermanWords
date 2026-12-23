@@ -47,6 +47,11 @@ for(const file of files.filter(f=>f.name.endsWith('.xlsx') && f.webkitRelativePa
   await vm.runInContext('loadFile(book)',context);
   const result=vm.runInContext('({count:currentFileWords.length,audio:currentFileWords.filter(w=>findAudioFile(w)).length,first:currentFileWords[0].german})',context);
   assert.ok(result.count>0,file.name);
+  if (file.name === 'E8_单词汇总.xlsx') {
+    assert.equal(result.count,63);
+    assert.equal(vm.runInContext('currentFileWords.every(w=>w.example)',context),true);
+    assert.equal(vm.runInContext('currentFileWords.filter(w=>findAudioFile(w)).map(w=>w.german).join(",")',context),'Fahrt,interessant');
+  }
   total+=result.count;audio+=result.audio;
   console.log(`${file.name}: ${result.count} words, ${result.audio} matching recordings`);
 }
@@ -143,9 +148,9 @@ assert.ok(!timers.has(pending),'manual audio cancels pending automatic playback'
 vm.runInContext('autoPlayEnabled=false; preferences=normalizePreferences({books:[]});saveStudy()',context);
 assert.equal(vm.runInContext('Array.isArray(preferences.books)',context),false);
 await vm.runInContext('loadBooks(Object.keys(fileMap))',context);
-assert.equal(vm.runInContext('currentFileWords.length',context),460);
-assert.equal(vm.runInContext('new Set(currentFileWords.map(w=>w.id)).size',context),460,'mixed books have unique word IDs');
-assert.equal(vm.runInContext('currentFileWords.filter(w=>findAudioFile(w)).length',context),460);
+assert.equal(vm.runInContext('currentFileWords.length',context),523);
+assert.equal(vm.runInContext('new Set(currentFileWords.map(w=>w.id)).size',context),523,'mixed books have unique word IDs');
+assert.equal(vm.runInContext('currentFileWords.filter(w=>findAudioFile(w)).length',context),462);
 vm.runInContext('localStorage.setItem(STORAGE_KEY,"{}");currentFileWords.forEach(w=>w.marked=false);const duplicate=currentFileWords.find(w=>currentFileWords.some(other=>other.sourceBook!==w.sourceBook && other.german===w.german));toggleMark(duplicate)',context);
 assert.equal(vm.runInContext('store.marks(duplicate.sourceBook).includes(duplicate.german)',context),true);
 assert.equal(vm.runInContext('currentFileWords.some(w=>w.sourceBook!==duplicate.sourceBook && w.german===duplicate.german && w.marked)',context),false,'a same-name word in another book keeps its own star');
@@ -193,7 +198,7 @@ assert.equal(vm.runInContext('Playback.getRate()',context),1.25);
 const beforeRestore=vm.runInContext('JSON.stringify(store.readAll())',context);
 vm.runInContext('restoreBackup(JSON.stringify({version:1,marks:{invalid:["new"]},theme:"wrong",rate:1}))',context);
 assert.equal(vm.runInContext('JSON.stringify(store.readAll())',context),beforeRestore,'invalid settings must not replace stars');
-console.log(`PASS: ${total} words, ${audio} recordings; mixed study, audio, stale reads; backup restores theme/rate and supports old backups.`);
+console.log(`PASS: ${total} words, ${audio} recording matches; mixed study, audio, stale reads; backup restores theme/rate and supports old backups.`);
 
 await vm.runInContext("changeCourse('german2')",context);
 assert.equal(vm.runInContext('currentFileWords.length',context),37);

@@ -55,7 +55,7 @@ async function checkEdition(browser, url, offline, name) {
         examples:currentFileWords.filter(word => word.example).length,
         audio:currentFileWords.filter(word => findAudioFile(word)).length};
     });
-    assert.deepEqual(totals, {books:8,words:460,ids:460,examples:460,audio:460});
+    assert.deepEqual(totals, {books:9,words:523,ids:523,examples:523,audio:462});
     if (name==='firefox') {
       const track=await page.locator('#studyProgress').evaluate(element=>{
         const style=getComputedStyle(element,'::-moz-range-track');return {height:style.height,background:style.backgroundImage};
@@ -65,7 +65,7 @@ async function checkEdition(browser, url, offline, name) {
     await page.locator('#wordSearch').fill(' LERNEN ');
     assert.ok(await page.evaluate(() => displayWords.length > 0 && displayWords.every(word => /lernen/i.test(word.german))));
     await page.locator('#wordSearch').fill('');
-    assert.equal(await page.evaluate(() => displayWords.length),460);
+    assert.equal(await page.evaluate(() => displayWords.length),523);
     await page.evaluate(async () => { await loadFile(Object.keys(fileMap)[0]); pauseStudyAudio(); });
     await require('./starred-ui.cjs')(page);
     await require('./relations-ui.cjs')(page);
@@ -168,7 +168,7 @@ async function checkEdition(browser, url, offline, name) {
     const book=fs.readdirSync(path.join(root,'words/german1')).find(name => name.endsWith('.xlsx'));
     const audio=await page.evaluate(() => BuiltInLibrary.find(item => item.path.endsWith('.mp3')).path);
     await page.locator('#fileInput').setInputFiles([path.join(root,'words/german1',book),path.join(root,audio)]);
-    await page.waitForFunction(() => Object.keys(fileMap).length===9 && currentBookNames.length===1 && !fileMap[currentBookNames[0]].course);
+    await page.waitForFunction(() => Object.keys(fileMap).length===10 && currentBookNames.length===1 && !fileMap[currentBookNames[0]].course);
     assert.equal(await page.locator('.file-item[data-imported="true"]').count(),1);
     await ready(page);
     const importedKey=await page.evaluate(()=>currentBookNames[0]);
@@ -194,7 +194,7 @@ async function checkEdition(browser, url, offline, name) {
     ]);
     assert.deepEqual(external,[],'learning has no network dependencies');
     assert.deepEqual(errors,[]);
-    console.log(`PASS: ${name} ${offline?'offline file://':'HTTP subdirectory'}: 460 words/examples/audio matches, ${mediaWorks?'actual media':'media limit noted'}, study, backup, persistence, silent previews, import, layout and external actions`);
+    console.log(`PASS: ${name} ${offline?'offline file://':'HTTP subdirectory'}: 523 words with examples, 462 audio matches, ${mediaWorks?'actual media':'media limit noted'}, study, backup, persistence, silent previews, import, layout and external actions`);
   } finally { await context.close(); }
 }
 
