@@ -21,13 +21,13 @@ GermanWords 是离线德语词汇学习工具，提供 Android、Windows 客户�
 - 提供昼间、夜间和跟随系统三种主题。
 - Android 与 Windows 可选择是否接收测试版更新，首次使用时询问；选择是也会接收后续正式版。
 - 提供卡片两侧的翻页按钮及底部学习进度条，拖动时可静音预览；Android 还支持滑动翻页及学习位置恢复。
-- 提供离线词形与关联词：Windows 和浏览器按 R 或点击卡片入口展开，Android 在卡片内容底部上滑展开；普通学习卡片直接显示最多两个关联词，优先展示词库已有的词。两种自测模式均不显示关联词，揭晓后也不显示。词典覆盖与来源见 [词典数据说明](shared/DICTIONARY.md)。
+- 提供离线词形与关联词：Windows 和浏览器按 R 或点击卡片入口展开，Android 在卡片内容底部上滑展开；普通学习卡片在例句下方显示词形或支配格，缺少这些信息时优先展示词库已有的关联词。两种自测模式均不显示关联词，揭晓后也不显示。词典覆盖与来源见 [词典数据说明](shared/DICTIONARY.md)。
 - 可从词库与设置中提交意见反馈，失败时保留填写内容；浏览器版通过 GitHub 反馈。
 - 支持星标和设置备份；Android 还可备份学习位置与模式。备份不包含自定义词库和录音。
 
 ## 最新版本与安装
 
-当前正式版为 [4.2.3](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.2.3)。[4.3.0-beta.1 测试版](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.3.0-beta.1) 新增德语（1）E8 的 63 个教材星号词和例句，支持离线查看词形与关联词。
+当前正式版为 [4.2.3](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.2.3)。[4.3.0-beta.2 测试版](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.3.0-beta.2) 在普通学习卡片的例句下方显示词形和支配格。
 
 **Android：**下载 APK 后按系统提示安装。覆盖升级须使用相同应用签名。
 

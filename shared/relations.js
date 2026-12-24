@@ -92,14 +92,17 @@ const WordRelations = (() => {
     return !!types && (!word.pos?.length || !types.size || word.pos.some(type => types.has(type)));
   }
   function preview(word, entries, index) {
-    const links = entries.flatMap(entry => [...entry.derived, ...entry.related]);
+    const links = entries.flatMap(entry => [
+      ...entry.derived.map(item => ({...item, relation:'派生与构词'})),
+      ...entry.related.map(item => ({...item, relation:'相关词'}))
+    ]);
     const seen = new Set([headword(word)]);
     const result = [];
     for (const known of [true, false]) {
       for (const item of links) {
         if (seen.has(item.word) || isKnown(item, index) !== known) continue;
         seen.add(item.word);
-        result.push({word:item.word, known});
+        result.push({...item, known});
         if (result.length === 2) return result;
       }
     }

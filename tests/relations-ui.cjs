@@ -61,8 +61,9 @@ module.exports = async function checkRelatedWords(page) {
       RelatedWords.open();
     });
     const panel = page.locator('#relatedWordsContent');
-    await page.locator('#relatedPreview .known-word').filter({hasText:/^Fahrt$/}).waitFor({state:'attached',timeout:3000});
-    assert.ok(await page.locator('#relatedPreview span').count()<=2);
+    const preview = page.locator('#exampleArea + #relatedPreview');
+    assert.deepEqual(await preview.locator('small').allTextContents(),['第三人称单数（现在时）','第二分词']);
+    assert.deepEqual(await preview.locator('span').evaluateAll(items=>items.map(item=>item.firstChild.data)),['fährt','gefahren']);
     assert.deepEqual(await panel.locator(':scope > p strong').allTextContents(), ['fährt', 'gefahren']);
     assert.equal(await panel.locator('li:visible').count(), 0);
     await panel.locator(':scope > details > summary').click();
@@ -72,6 +73,13 @@ module.exports = async function checkRelatedWords(page) {
     assert.ok(Number(contrast.weight)>=700);
     await page.locator('#closeRelations').click();
     assert.equal(await page.evaluate(() => JSON.stringify(store.readAll())), before.marks);
+    for (const [german,type,labels] of [
+      ['Herr','名词',['复数','阳性弱变化（单数二、三、四格）']],
+      ['Freund','名词',['复数']], ['mit','介词',['支配格']]
+    ]) {
+      await page.evaluate(word=>RelatedWords.setWord(word),{german,type});
+      assert.deepEqual(await preview.locator('small').allTextContents(),labels);
+    }
     const viewport = page.viewportSize();
     for (const size of [{width:480,height:720},{width:1280,height:900}]) {
       await page.setViewportSize(size);

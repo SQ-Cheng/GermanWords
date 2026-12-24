@@ -23,9 +23,13 @@ const RelatedWords = (() => {
   const trigger = document.getElementById('openRelations');
   const preview = document.createElement('div');
   preview.id = 'relatedPreview';
-  document.getElementById('exampleArea').before(preview);
+  document.getElementById('exampleArea').after(preview);
   const content = document.getElementById('relatedWordsContent');
-  const parts = {noun:'名词', verb:'动词', adj:'形容词', adv:'副词', pron:'代词', prep:'介词', conj:'连词', name:'专名'};
+  const parts = {noun:'名词', verb:'动词', adj:'形容词', adv:'副词', pron:'代词', prep:'介词', conj:'连词', name:'专名',
+    intj:'感叹词', prefix:'前缀', suffix:'后缀', abbrev:'缩写', num:'数词', particle:'小品词', phrase:'短语', postp:'后置词', det:'限定词'};
+  function partNames(value) {
+    return (value.pos || []).map(pos => parts[pos] || pos).join(' / ');
+  }
   let current = null;
   let beforeOpen = () => {};
   let readVocabulary = async () => new Map();
@@ -43,7 +47,7 @@ const RelatedWords = (() => {
     for (const value of values) {
       const item = text('li', '', items);
       text('strong', value.word, item);
-      const note = [value.label, (value.pos || []).map(pos => parts[pos] || pos).join(' / '),
+      const note = [value.label, partNames(value),
         value.sense && '义项 ' + value.sense, value.note].filter(Boolean).join(' · ');
       if (note) text('span', note, item);
       rows.push({item, value});
@@ -51,8 +55,18 @@ const RelatedWords = (() => {
   }
   function showPreview(word) {
     preview.replaceChildren();
+    const plural = document.getElementById('cardPlural');
+    plural.hidden = false;
     if (!word) return;
     const entries = WordRelations.lookup(word, WordRelationsData);
+    const grammar = WordRelations.grammar(word, entries);
+    if (grammar.length) {
+      for (const [label, value] of grammar) {
+        if (label === '复数') plural.hidden = true;
+        text('small', label, text('span', value, preview));
+      }
+      return;
+    }
     if (!entries.some(entry => entry.derived.length || entry.related.length)) return;
     const reader = readVocabulary;
     reader().then(index => {
@@ -60,6 +74,7 @@ const RelatedWords = (() => {
       preview.replaceChildren();
       for (const item of WordRelations.preview(word, entries, index)) {
         const chip = text('span', item.word, preview);
+        text('small', [item.relation, partNames(item)].filter(Boolean).join(' · '), chip);
         if (item.known) chip.className = 'known-word';
       }
     });
@@ -130,7 +145,7 @@ const RelatedWords = (() => {
       close();
       current = null;
       trigger.hidden = true;
-      preview.replaceChildren();
+      showPreview(null);
     },
     open,
     back() { if (!dialog.open) return false; close(); return true; }

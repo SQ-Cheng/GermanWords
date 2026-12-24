@@ -107,7 +107,7 @@ const server = http.createServer((request,response) => {
       }
     }
     await page.evaluate(()=>{currentMode='normal';currentIndex=0;renderCard(true);});
-    await page.locator('#relatedPreview span').first().waitFor({state:'visible',timeout:3000});
+    await page.locator('#exampleArea + #relatedPreview span small').first().waitFor({state:'visible',timeout:3000});
     await page.setViewportSize({width:320,height:740});
     await page.locator('#relatedPreview').evaluate(el=>el.style.fontSize='28px');
     assert.ok(await page.locator('.card-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

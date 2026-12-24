@@ -1,5 +1,6 @@
 #relatedPreview:not(:empty){display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:100%;flex-shrink:0;margin-top:10px;font-size:14px;color:var(--muted)}
 #relatedPreview span{max-width:100%;overflow-wrap:anywhere;padding:3px 9px;border-radius:10px;background:var(--glass);border:1px solid var(--border)}
+#relatedPreview small{display:block;margin-top:2px;font-size:.8em;font-weight:400;color:var(--muted)}
 #relatedPreview .known-word{color:var(--primary-color);border-color:currentColor;font-weight:650}
 .related-trigger{position:absolute;top:18px;left:18px;font-size:13px;min-height:36px;padding:6px 10px;color:var(--muted);background:var(--glass);border:1px solid var(--border);border-radius:12px;z-index:1}
 .related-trigger[hidden]{display:none}
