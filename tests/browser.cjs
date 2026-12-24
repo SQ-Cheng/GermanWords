@@ -36,7 +36,7 @@ process.chdir(path.resolve(__dirname,'..'));
       await page.reload();
       assert.equal(await page.locator('#playbackRate').inputValue(),'1.25','playback rate survives reload');
       await page.locator('input[webkitdirectory]').setInputFiles(path.resolve(words));
-      await page.waitForFunction(() => Object.keys(fileMap).length === 9);
+      await page.waitForFunction(() => Object.keys(fileMap).length === 10);
       const totals = await page.evaluate(async () => {
         let words = 0, audio = 0;
         for (const name of Object.keys(fileMap)) {
@@ -46,7 +46,7 @@ process.chdir(path.resolve(__dirname,'..'));
         }
         return {words,audio};
       });
-      assert.deepEqual(totals, {words:523,audio:462});
+      assert.deepEqual(totals, {words:580,audio:493});
       for (const size of [{width:1280,height:900},{width:960,height:640},{width:480,height:720}]) {
         await page.setViewportSize(size);
         const misplaced = await page.evaluate(async () => {
@@ -253,7 +253,7 @@ process.chdir(path.resolve(__dirname,'..'));
         const star=currentFileWords.some(w=>w.german===duplicate.german && w.marked);
         return {count,ids,audio,isolated,stored,preserved,original,star};
       });
-      assert.deepEqual(mixed,{count:523,ids:523,audio:462,isolated:true,stored:true,preserved:true,original:true,star:true});
+      assert.deepEqual(mixed,{count:580,ids:580,audio:493,isolated:true,stored:true,preserved:true,original:true,star:true});
       assert.equal(await page.evaluate(async()=>{
         const names=Object.keys(fileMap);
         const previous=currentFileName;
@@ -364,7 +364,7 @@ process.chdir(path.resolve(__dirname,'..'));
       }
       await page.evaluate(()=>testFonts.forEach(([el])=>el.style.fontSize=''));
       assert.deepEqual(errors,[]);
-      console.log(`PASS: ${html}: 523 words, 462 audio matches, checkbox mixing, unique IDs, source-aware stars/audio, reversible shuffle/search, normal card replay, live/persisted playback speed, self-test, list, keyboard and themes`);
+      console.log(`PASS: ${html}: 580 words, 493 audio matches, checkbox mixing, unique IDs, source-aware stars/audio, reversible shuffle/search, normal card replay, live/persisted playback speed, self-test, list, keyboard and themes`);
       await page.screenshot({path:'artifacts/windows-dark.png'});
       await page.close();
     }

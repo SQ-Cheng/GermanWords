@@ -13,7 +13,7 @@ GermanWords 是离线德语词汇学习工具，提供 Android、Windows 客户�
 ## 功能
 
 - 预置德语（1）和德语（2）课程，可在词库菜单切换；自定义导入词表全局可用，不受课程选择影响。
-- 德语（1）含 9 份词表、523 个词条，均附例句，其中 462 条有录音；德语（2）含 9 份词表、381 个词条，按所提供原表收录，暂不含例句和录音。
+- 德语（1）含 10 份词表、580 个词条，其中 555 条附例句，其中 493 条有录音；德语（2）含 9 份词表、381 个词条，按所提供原表收录，暂不含例句和录音。
 - 支持单单元学习、跨单元混合学习、顺序与乱序浏览。
 - 提供卡片和列表自测，按需揭晓答案；支持星标筛选复习，取消星标后保留当前词，翻页时移除。
 - 支持德语和中文搜索，兼容变音符号及 ß/ss 匹配。
@@ -27,7 +27,7 @@ GermanWords 是离线德语词汇学习工具，提供 Android、Windows 客户�
 
 ## 最新版本与安装
 
-当前正式版为 [4.2.3](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.2.3)。[4.3.0-beta.2 测试版](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.3.0-beta.2) 在普通学习卡片的例句下方显示词形和支配格。
+当前正式版为 [4.2.3](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.2.3)。[4.3.0-beta.3 测试版](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.3.0-beta.3) 在德语（1）中新增 57 条不规则动词及其词形，32 条匹配到现有例句。
 
 **Android：**下载 APK 后按系统提示安装。覆盖升级须使用相同应用签名。
 

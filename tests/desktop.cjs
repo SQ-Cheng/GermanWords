@@ -31,7 +31,7 @@ const assert = require('node:assert/strict');
         await loadFile(Object.keys(fileMap)[0]);
         return {words, audio};
       });
-      assert.deepEqual(totals, {words:523, audio:462});
+      assert.deepEqual(totals, {words:580, audio:493});
       await page.locator('#fileInput').setInputFiles(require('node:path').resolve(__dirname, '../shared/words/german1/E1_单词汇总.xlsx'));
       await page.waitForFunction(() => currentFileWords.length === 65 && !fileMap[currentBookNames[0]].course);
       const importedKey = await page.evaluate(() => currentBookNames[0]);
@@ -106,7 +106,7 @@ const assert = require('node:assert/strict');
       assert.equal(await page.evaluate(() => document.body.classList.contains('library-open')), false);
       await page.locator('#feedbackCancel').click();
       assert.deepEqual(errors, []);
-      console.log('PASS: real Tauri WebView2, built-in 523 words, 462 audio matches, backup download/validation/restore, retained data after reload, themes, 480–1120px, drawer, circular controls');
+      console.log('PASS: real Tauri WebView2, built-in 580 words, 493 audio matches, backup download/validation/restore, retained data after reload, themes, 480–1120px, drawer, circular controls');
     } finally {
       await page.evaluate(value => {
         if (value.marks === null) localStorage.removeItem(MarkStore.key); else localStorage.setItem(MarkStore.key, value.marks);

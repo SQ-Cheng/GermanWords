@@ -25,7 +25,7 @@
     assert(!currentFileWords.some(word=>word.german==='und' && word.marked),'same word in German 1 keeps an independent star');
     preferences.books=Object.create(null);
     const names=Object.keys(fileMap).filter(n=>!fileMap[n].imported);
-    assert(names.length===9,'nine bundled books');
+    assert(names.length===10,'ten bundled books');
     let total=0,audio=0;
     for(const name of names) {
       await loadFile(name);
@@ -33,10 +33,10 @@
       total+=currentFileWords.length;
       audio+=currentFileWords.filter(w=>findAudioFile(w)).length;
     }
-    assert(total===523 && audio===462,'523 words and 462 recording matches');
+    assert(total===580 && audio===493,'580 words and 493 recording matches');
     await loadBooks(names);
-    assert(currentFileWords.length===523 && new Set(currentFileWords.map(w=>w.id)).size===523,'mixed unique IDs');
-    assert(currentFileWords.filter(w=>findAudioFile(w)).length===462,'mixed recordings');
+    assert(currentFileWords.length===580 && new Set(currentFileWords.map(w=>w.id)).size===580,'mixed unique IDs');
+    assert(currentFileWords.filter(w=>findAudioFile(w)).length===493,'mixed recordings');
     localStorage.setItem(STORAGE_KEY,'{}');currentFileWords.forEach(w=>w.marked=false);
     const duplicate=currentFileWords.find(w=>currentFileWords.some(other=>other.sourceBook!==w.sourceBook && other.german===w.german));
     toggleMark(duplicate);
@@ -51,7 +51,7 @@
     searchWords('no-such-word-123');
     assert(!displayWords.length && document.getElementById('studyProgress').disabled,'empty search state');
     searchWords('');
-    assert(displayWords.length===523 && orderedWords.map(w=>w.id).join('|')===mixedOrder,'search preserves shuffle');
+    assert(displayWords.length===580 && orderedWords.map(w=>w.id).join('|')===mixedOrder,'search preserves shuffle');
     const choices=Array.from(document.querySelectorAll('#fileList input'));
     choices.forEach(input=>input.checked=false);updateMixSelection();
     choices[0].click();assert(document.getElementById('mixBooks').disabled,'mix needs two units');
@@ -124,7 +124,7 @@
     processData([example]);
     assert(document.getElementById('cardGerman').textContent==='<b>literal</b>','literal imported text');
     assert(document.getElementById('cardExample').innerText==='A & B','examples');
-    report='PASS: German 1: 523 words / 462 matching recordings; German 2: 381 words / isolated mixed IDs and stars / no cross-course audio; mixed checkbox selection, progress/order restore, search, empty state; modes, cards/lists, navigation, heading, back and literal text.';
+    report='PASS: German 1: 580 words / 493 matching recordings; German 2: 381 words / isolated mixed IDs and stars / no cross-course audio; mixed checkbox selection, progress/order restore, search, empty state; modes, cards/lists, navigation, heading, back and literal text.';
   } catch(e) { report='FAIL: '+e.stack; }
   finally {
     pauseStudyAudio();

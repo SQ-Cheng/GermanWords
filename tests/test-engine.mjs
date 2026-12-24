@@ -148,9 +148,9 @@ assert.ok(!timers.has(pending),'manual audio cancels pending automatic playback'
 vm.runInContext('autoPlayEnabled=false; preferences=normalizePreferences({books:[]});saveStudy()',context);
 assert.equal(vm.runInContext('Array.isArray(preferences.books)',context),false);
 await vm.runInContext('loadBooks(Object.keys(fileMap))',context);
-assert.equal(vm.runInContext('currentFileWords.length',context),523);
-assert.equal(vm.runInContext('new Set(currentFileWords.map(w=>w.id)).size',context),523,'mixed books have unique word IDs');
-assert.equal(vm.runInContext('currentFileWords.filter(w=>findAudioFile(w)).length',context),462);
+assert.equal(vm.runInContext('currentFileWords.length',context),580);
+assert.equal(vm.runInContext('new Set(currentFileWords.map(w=>w.id)).size',context),580,'mixed books have unique word IDs');
+assert.equal(vm.runInContext('currentFileWords.filter(w=>findAudioFile(w)).length',context),493);
 vm.runInContext('localStorage.setItem(STORAGE_KEY,"{}");currentFileWords.forEach(w=>w.marked=false);const duplicate=currentFileWords.find(w=>currentFileWords.some(other=>other.sourceBook!==w.sourceBook && other.german===w.german));toggleMark(duplicate)',context);
 assert.equal(vm.runInContext('store.marks(duplicate.sourceBook).includes(duplicate.german)',context),true);
 assert.equal(vm.runInContext('currentFileWords.some(w=>w.sourceBook!==duplicate.sourceBook && w.german===duplicate.german && w.marked)',context),false,'a same-name word in another book keeps its own star');

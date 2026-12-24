@@ -19,7 +19,7 @@ const WordRelations = (() => {
     ].filter(([, pattern]) => pattern.test(type || '')).map(([name]) => name);
   }
   function lookup(word, data, courseId) {
-    if (!word) return [];
+    if (!word || word.thirdPerson || word.pastParticiple) return [];
     const types = parts(word.type);
     const name = headword(word);
     const entries = Object.prototype.hasOwnProperty.call(data.entries, name) ? data.entries[name] : [];
@@ -48,6 +48,12 @@ const WordRelations = (() => {
     ['sich bewegen', 'bewegt'], ['sich unterhalten', 'unterhalten']
   ]);
   function grammar(word, entries) {
+    if (word.thirdPerson || word.pastParticiple) {
+      return [
+        ['第三人称单数（现在时）', word.thirdPerson],
+        ['第二分词', word.pastParticiple]
+      ].filter(([, value]) => value);
+    }
     const result = [];
     const types = parts(word.type);
     const governed = (!word.type || types.includes('prep')) && governedCase(key(word.german));

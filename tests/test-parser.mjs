@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const context = vm.createContext({TextDecoder, Uint8Array, DataView, Blob, Response, DecompressionStream});
 const parser = vm.runInContext(fs.readFileSync(path.join(root, 'shared/parser.js'), 'utf8') + '\nWordParser;', context);
 const plain = value => JSON.parse(JSON.stringify(value));
-const counts = [65, 54, 65, 71, 58, 60, 40, 63, 47];
+const counts = [65, 54, 65, 71, 58, 60, 40, 63, 57, 47];
 const books = fs.readdirSync(path.join(root, 'shared/words/german1')).filter(name => name.endsWith('.xlsx')).sort();
 assert.equal(books.length, counts.length);
 let total = 0;
@@ -22,6 +22,11 @@ for (const [index, name] of books.entries()) {
   assert.deepEqual(plain(browser), plain(native), name + ': browser/native decompression');
   assert.equal(browser.words.length, counts[index], name);
   assert.equal(browser.warnings.length, 0, name);
+  if (name === '不规则动词.xlsx') {
+    assert.equal(browser.words.filter(word => word.example).length,32);
+    assert.ok(browser.words.every(word => word.thirdPerson && word.pastParticiple));
+    assert.equal(browser.words.find(word => word.german === 'fahren').pastParticiple,'gefahren (s)');
+  }
   total += browser.words.length;
 }
 

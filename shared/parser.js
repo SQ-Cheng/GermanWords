@@ -283,6 +283,8 @@ const WordParser = (function () {
     { key: "gender", names: ["阴阳性", "冠词", "artikel", "der"] },
     { key: "plural", names: ["复数", "plural"] },
     { key: "audio", names: ["发音", "音频", "读音", "语音", "audio", "mp3"] },
+    { key: "thirdPerson", names: ["第三人称单数"] },
+    { key: "pastParticiple", names: ["第二分词"] },
     { key: "example", names: ["例句", "例", "beispiel", "example", "satz"] },
   ];
   const FALLBACK_COLUMNS = {
@@ -392,6 +394,8 @@ const WordParser = (function () {
           plural: cellOf(row, map.plural),
           pronounce: cellOf(row, map.audio),
           example: cellOf(row, map.example),
+          thirdPerson: cellOf(row, map.thirdPerson),
+          pastParticiple: cellOf(row, map.pastParticiple),
           unitPrefix: unitPrefix,
           marked: false,
         });
