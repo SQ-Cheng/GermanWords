@@ -60,7 +60,7 @@ const parsed = plain(parser.parseSheets([
 assert.deepEqual(parsed.words[0], {
   id: 'Extra#2', sheet: 'Extra', german: 'Mädchen', chinese: '女孩', type: '名词',
   gender: 'das', plural: '-', pronounce: 'words\\E1\\Mädchen.mp3', example: '<b>A & B</b>',
-  unitPrefix: 'words/e1', marked: false
+  thirdPerson: '', pastParticiple: '', unitPrefix: 'words/e1', marked: false
 });
 assert.equal(parsed.words[1].id, 'Extra#4');
 assert.equal(parsed.words[1].german, 'lernen');

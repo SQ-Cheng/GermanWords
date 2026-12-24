@@ -82,6 +82,12 @@ module.exports = async function checkRelatedWords(page) {
       await page.evaluate(word=>RelatedWords.setWord(word),{german,type});
       assert.deepEqual(await preview.locator('small').allTextContents(),labels);
     }
+    await page.evaluate(() => RelatedWords.setWord({german:'fahren',type:'动词',
+      thirdPerson:'fährt',pastParticiple:'gefahren (s)'}));
+    assert.deepEqual(await preview.locator('span').evaluateAll(items=>items.map(item=>item.firstChild.data)),['fährt','gefahren (s)']);
+    await page.locator('#openRelations').click();
+    assert.equal(await panel.locator('details').count(),0);
+    await page.locator('#closeRelations').click();
     const viewport = page.viewportSize();
     for (const size of [{width:480,height:720},{width:1280,height:900}]) {
       await page.setViewportSize(size);
