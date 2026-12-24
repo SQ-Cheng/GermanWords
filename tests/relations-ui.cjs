@@ -29,13 +29,19 @@ module.exports = async function checkRelatedWords(page) {
     await page.keyboard.press('r');
     assert.equal(await page.locator('#relatedWordsDialog').isVisible(), false, 'typing in search must not open the dictionary');
     await page.locator('#wordSearch').fill('');
-    await page.evaluate(() => { currentMode='test-zh';isRevealed=false;renderCard(true); });
-    assert.equal(await page.locator('#openRelations').isVisible(), false);
-    await page.locator('#cardView').focus();
-    await page.keyboard.press('r');
-    assert.equal(await page.locator('#relatedWordsDialog').isVisible(), false, 'self-test answers must remain hidden');
-    await page.keyboard.press('q');
-    assert.equal(await page.locator('#openRelations').isVisible(), true);
+    for (const mode of ['test-zh','test-de']) {
+      await page.evaluate(mode => { currentMode=mode;isRevealed=false;renderCard(true); },mode);
+      await page.locator('#cardView').focus();
+      for (const revealed of [false,true]) {
+        if (revealed) await page.keyboard.press('q');
+        assert.equal(await page.evaluate(()=>isRevealed),revealed);
+        assert.equal(await page.locator('#openRelations').isVisible(),false);
+        assert.equal(await page.locator('#relatedPreview').textContent(),'');
+        await page.keyboard.press('r');
+        assert.equal(await page.locator('#relatedWordsDialog').isVisible(),false);
+      }
+    }
+    await page.evaluate(()=>{currentMode='normal';renderCard(true);});
     await page.locator('#openRelations').click();
     assert.equal(await page.locator('#relatedWordsDialog .dictionary-credit').count(),0);
     assert.equal(await page.locator('.dictionary-credit').evaluate(credit=>credit.parentElement.classList.contains('sidebar') && credit.parentElement.lastElementChild===credit),true);
@@ -55,6 +61,8 @@ module.exports = async function checkRelatedWords(page) {
       RelatedWords.open();
     });
     const panel = page.locator('#relatedWordsContent');
+    await page.locator('#relatedPreview .known-word').filter({hasText:/^Fahrt$/}).waitFor({state:'attached',timeout:3000});
+    assert.ok(await page.locator('#relatedPreview span').count()<=2);
     assert.deepEqual(await panel.locator(':scope > p strong').allTextContents(), ['fährt', 'gefahren']);
     assert.equal(await panel.locator('li:visible').count(), 0);
     await panel.locator(':scope > details > summary').click();

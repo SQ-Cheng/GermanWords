@@ -81,6 +81,8 @@ assert.equal(relations.isKnown({word:'fahren',pos:['verb']},index),true);
 assert.equal(relations.isKnown({word:'Lernen',pos:['verb']},index),false);
 assert.equal(relations.isKnown({word:'lernen',pos:['noun']},index),false);
 assert.equal(relations.isKnown({word:'Masse'},index),false);
+const links = [{derived:[{word:'fahren'},{word:'neu'},{word:'Fahrt'}],related:[{word:'Fahrt'},{word:'Erfahrung'}]}];
+assert.deepEqual(Array.from(relations.preview({german:'fahren*'},links,index),item=>item.word),['Fahrt','Erfahrung']);
 const replaced=await relations.vocabulary([{name:'new.xlsx',words:[{german:'neu'}]}])();
 assert.equal(relations.isKnown({word:'Lernen',pos:['noun']},replaced),false,'removed imports cannot leave stale highlights');
 console.log('PASS: sourced principal parts and irregular plurals, direct derivations, exact Unicode/case/POS/gender lookup, no guessed words, and immutable data.');

@@ -544,7 +544,7 @@
         document.getElementById("cardIndexInfo").innerText = `${
           currentIndex + 1
         } / ${displayWords.length}`;
-        RelatedWords.setWord(currentMode === 'normal' || isRevealed ? word : null, pauseStudyAudio);
+        RelatedWords.setWord(currentMode === 'normal' ? word : null, pauseStudyAudio);
       }
 
       function renderList() {

@@ -91,5 +91,19 @@ const WordRelations = (() => {
     const types = index.get(key(word.word));
     return !!types && (!word.pos?.length || !types.size || word.pos.some(type => types.has(type)));
   }
-  return {key, headword, lookup, grammar, vocabulary, isKnown};
+  function preview(word, entries, index) {
+    const links = entries.flatMap(entry => [...entry.derived, ...entry.related]);
+    const seen = new Set([headword(word)]);
+    const result = [];
+    for (const known of [true, false]) {
+      for (const item of links) {
+        if (seen.has(item.word) || isKnown(item, index) !== known) continue;
+        seen.add(item.word);
+        result.push({word:item.word, known});
+        if (result.length === 2) return result;
+      }
+    }
+    return result;
+  }
+  return {key, headword, lookup, grammar, vocabulary, isKnown, preview};
 })();

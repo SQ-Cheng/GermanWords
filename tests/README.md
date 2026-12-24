@@ -84,7 +84,7 @@ Windows 上的 Chromium 使用本机 Edge，其他系统先执行 `pnpm --dir te
 
 Windows 显示名称：先构建 NSIS 包，再运行 `python tests/test_windows_app_name.py MAKENSIS NSIS_SUPPORT_DIRECTORY`（例如 NSIS 安装目录的 `makensis.exe` 和 Cargo target 的 `debug/nsis/x64`）。该原生测试把正式钩子的桌面/开始菜单路径重定向到仓库 `tmp/`，使用独立、运行后删除的 HKCU 测试键；实际执行快捷方式改名、安装完成页、取消、更新保留及正常卸载逻辑，并检查不会改动指向其他程序的快捷方式。它不安装主程序、不修改现有应用注册信息，临时测试程序不进入客户端。
 
-关联词：`test-relations.mjs` 检查真实词典的主要变形、不规则复数、直接构词关系和词性，覆盖大小写/变音符号/Unicode、冠词过滤、未知词和查询不修改数据。`relations-ui.cjs` 由 Windows 前端、真实 Tauri 入口及三浏览器引擎复用，验证 R / 点击一致、关闭后翻页和输入焦点、自测未揭晓不泄露、打开不发音、来源署名、未知输入的文本安全及大字号布局。
+关联词：`test-relations.mjs` 检查真实词典的主要变形、不规则复数、直接构词关系和词性，覆盖大小写/变音符号/Unicode、冠词过滤、未知词和查询不修改数据。`relations-ui.cjs` 由 Windows 前端、真实 Tauri 入口及三浏览器引擎复用，验证 R / 点击一致、关闭后翻页和输入焦点、卡片内优先展示词库已有的关联词、双向自测在揭晓前后均隐藏关联词、打开不发音、来源署名、未知输入的文本安全及大字号布局。
 
 Android 设备入口实际触摸验证上滑展开、下滑不展开、长内容先滚动、到底后再次上滑、未揭晓保护，以及系统返回关闭；确认打开面板不改变星标、位置与已保存进度，并在 100%～200% 原生文本缩放与 320dp 下检查面板和圆形关闭按钮。截图由设备脚本读取到 `artifacts/qa-related-words.png` 和 `qa-related-200.png`。
 

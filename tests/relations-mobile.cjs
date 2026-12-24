@@ -94,10 +94,24 @@ const server = http.createServer((request,response) => {
     await swipe(0,-100);
     await page.locator('#relatedWordsDialog').waitFor({state:'visible'});
     await page.locator('#closeRelations').click();
-    await page.evaluate(()=>{currentMode='test-zh';isRevealed=false;renderCard(true);const body=document.querySelector('.card-body');body.scrollTop=body.scrollHeight;});
-    await swipe(0,-100);
-    assert.equal(await page.locator('#relatedWordsDialog').isVisible(),false);
-    await page.evaluate(()=>{currentMode='normal';renderCard(true);});
+    for (const mode of ['test-zh','test-de']) {
+      for (const revealed of [false,true]) {
+        await page.evaluate(([mode,revealed])=>{
+          currentMode=mode;isRevealed=revealed;renderCard(true);
+          const body=document.querySelector('.card-body');body.scrollTop=body.scrollHeight;
+        },[mode,revealed]);
+        await swipe(0,-100);
+        assert.equal(await page.locator('#relatedWordsDialog').isVisible(),false);
+        assert.equal(await page.locator('#openRelations').isVisible(),false);
+        assert.equal(await page.locator('#relatedPreview').textContent(),'');
+      }
+    }
+    await page.evaluate(()=>{currentMode='normal';currentIndex=0;renderCard(true);});
+    await page.locator('#relatedPreview span').first().waitFor({state:'visible',timeout:3000});
+    await page.setViewportSize({width:320,height:740});
+    await page.locator('#relatedPreview').evaluate(el=>el.style.fontSize='28px');
+    assert.ok(await page.locator('.card-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.screenshot({path:path.join(root,'artifacts/related-preview.png')});
     await page.locator('#openRelations').click();
     for (const width of [320,393]) {
       await page.setViewportSize({width,height:740});

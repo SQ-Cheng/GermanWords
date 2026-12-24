@@ -21,6 +21,9 @@ const RelatedWords = (() => {
     '本词典数据已筛选课程词头与主要词形，派生与构词、相关词分别最多 12 项；优先课程已有词。词性来自原词典，不根据拼写猜测。保留词典义项，未按课程中文释义自动消歧。词典许可适用于本词典数据；应用代码与课程词表分别管理。';
   document.querySelector('.sidebar').appendChild(credit);
   const trigger = document.getElementById('openRelations');
+  const preview = document.createElement('div');
+  preview.id = 'relatedPreview';
+  document.getElementById('exampleArea').before(preview);
   const content = document.getElementById('relatedWordsContent');
   const parts = {noun:'名词', verb:'动词', adj:'形容词', adv:'副词', pron:'代词', prep:'介词', conj:'连词', name:'专名'};
   let current = null;
@@ -45,6 +48,21 @@ const RelatedWords = (() => {
       if (note) text('span', note, item);
       rows.push({item, value});
     }
+  }
+  function showPreview(word) {
+    preview.replaceChildren();
+    if (!word) return;
+    const entries = WordRelations.lookup(word, WordRelationsData);
+    if (!entries.some(entry => entry.derived.length || entry.related.length)) return;
+    const reader = readVocabulary;
+    reader().then(index => {
+      if (current !== word || reader !== readVocabulary) return;
+      preview.replaceChildren();
+      for (const item of WordRelations.preview(word, entries, index)) {
+        const chip = text('span', item.word, preview);
+        if (item.known) chip.className = 'known-word';
+      }
+    });
   }
   function open() {
     if (!current || document.querySelector('dialog[open], .sidebar.open') || document.body.classList.contains('library-open')) return false;
@@ -100,14 +118,19 @@ const RelatedWords = (() => {
   });
   return {
     setWord(word, onOpen) {
-      if (word !== current) close();
-      current = word;
       if (onOpen) beforeOpen = onOpen;
+      if (word === current) return;
+      close();
+      current = word;
+      showPreview(word);
       trigger.hidden = !word;
     },
     setVocabulary(reader) {
       readVocabulary = reader;
-      close();current = null;trigger.hidden = true;
+      close();
+      current = null;
+      trigger.hidden = true;
+      preview.replaceChildren();
     },
     open,
     back() { if (!dialog.open) return false; close(); return true; }
