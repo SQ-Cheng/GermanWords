@@ -14,11 +14,7 @@ const RelatedWords = (() => {
   credit.querySelector('p').textContent = 'Wiktionary 贡献者 · Kaikki / Wiktextract\n' +
     '原始词典：https://de.wiktionary.org/\n' +
     '结构化数据：' + WordRelationsData.source.url + '\n' +
-    '词典快照：' + WordRelationsData.source.dumpDate + '\n' +
-    '输入 SHA-256：' + WordRelationsData.source.sha256 + '\n' +
-    '许可：CC BY-SA 4.0（署名—相同方式共享）\n' + WordRelationsData.source.licenseUrl + '\n' +
-    '许可全文：https://creativecommons.org/licenses/by-sa/4.0/legalcode\n' +
-    '本词典数据已筛选课程词头与主要词形，派生与构词、相关词分别最多 12 项；优先课程已有词。词性来自原词典，不根据拼写猜测。保留词典义项，未按课程中文释义自动消歧。词典许可适用于本词典数据；应用代码与课程词表分别管理。';
+    '许可：CC BY-SA 4.0（署名—相同方式共享） ' + WordRelationsData.source.licenseUrl;
   document.querySelector('.sidebar').appendChild(credit);
   const trigger = document.getElementById('openRelations');
   const preview = document.createElement('div');

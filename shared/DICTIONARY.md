@@ -2,7 +2,7 @@
 
 `relations-data.js` 是 Wiktionary 德语词典的筛选与转换数据，署名 **Wiktionary 贡献者**，采用 [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/)；许可全文见 https://creativecommons.org/licenses/by-sa/4.0/legalcode 。该许可适用于本词典数据，和应用代码、课程原始词表分别管理。
 
-来源：[德语 Wiktionary](https://de.wiktionary.org/)，由 [Wiktextract](https://github.com/tatuylonen/wiktextract) 提取，经 [Kaikki 原始数据下载](https://kaikki.org/dewiktionary/rawdata.html) 取得。词条及贡献历史可通过 `https://de.wiktionary.org/wiki/词头` 和页面的“Versionsgeschichte”查看。菜单最底部的小字“来源与许可”可展开来源地址、许可、快照日期与筛选说明。
+来源：[德语 Wiktionary](https://de.wiktionary.org/)，由 [Wiktextract](https://github.com/tatuylonen/wiktextract) 提取，经 [Kaikki 原始数据下载](https://kaikki.org/dewiktionary/rawdata.html) 取得。词条及贡献历史可通过 `https://de.wiktionary.org/wiki/词头` 和页面的“Versionsgeschichte”查看。菜单最底部的小字“来源与许可”可展开查看贡献者、原始词典、结构化数据和许可。
 
 当前使用 2026-11-01 的 dewiktionary 快照。原始下载地址为 https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz ，该地址会更新；实际输入压缩文件的 SHA-256、日期与来源记录在生成文件的 `source` 中。原始文件缓存于 Git 忽略的 `tmp/dictionaries/`，不随应用打包。
 

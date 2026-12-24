@@ -52,7 +52,9 @@ module.exports = async function checkRelatedWords(page) {
     const libraryHidden=!(await page.locator('.sidebar').isVisible());
     if(libraryHidden)await page.locator('#openLibrary').click();
     await page.locator('#dictionaryCreditSummary').click();
-    assert.equal(await page.locator('#dictionaryCredit').evaluate(credit=>credit.open && credit.textContent.includes('legalcode') && credit.textContent.includes('SHA-256')),true);
+    const credit = page.locator('#dictionaryCredit[open] p');
+    assert.deepEqual((await credit.textContent()).split('\n').map(line=>line.split('：')[0]),
+      ['Wiktionary 贡献者 · Kaikki / Wiktextract','原始词典','结构化数据','许可']);
     assert.equal(await page.locator('.sidebar').evaluate(sidebar=>sidebar.scrollWidth<=sidebar.clientWidth+1),true);
     await page.locator('#dictionaryCreditSummary').click();
     if(libraryHidden)await page.locator('#closeLibrary').click();
