@@ -125,7 +125,7 @@
 
       // === 核心逻辑 ===
       function refreshLibrary() {
-        RelatedWords.setVocabulary(WordRelations.vocabulary(library.files(), inflateXlsx));
+        RelatedWords.setVocabulary(WordRelations.vocabulary(library.files(), inflateXlsx), library.current().id);
         ++loadSequence;
         buildAudioIndex(library.files());
         currentFileWords = [];

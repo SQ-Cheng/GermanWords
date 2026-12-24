@@ -18,15 +18,19 @@ const WordRelations = (() => {
       ['conj', /连词|konjunktion|conjunction/i]
     ].filter(([, pattern]) => pattern.test(type || '')).map(([name]) => name);
   }
-  function lookup(word, data) {
+  function lookup(word, data, courseId) {
     if (!word) return [];
     const types = parts(word.type);
     const name = headword(word);
     const entries = Object.prototype.hasOwnProperty.call(data.entries, name) ? data.entries[name] : [];
-    return entries.filter(entry =>
+    const matches = entries.filter(entry =>
       (!types.length || types.includes(entry.pos)) &&
       !(entry.pos === 'noun' && ['der', 'die', 'das'].includes(word.gender) &&
         entry.genders.length && !entry.genders.includes(word.gender)));
+    if (courseId !== 'german1') return matches;
+    return matches.map(entry => entry.pos === 'adj' ? {
+      ...entry, forms:entry.forms.filter(form => form.label !== '比较级' && form.label !== '最高级')
+    } : entry);
   }
   // Common prepositions, including those in imported books without a dictionary entry.
   function governedCase(name) {

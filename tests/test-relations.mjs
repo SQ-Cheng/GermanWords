@@ -25,7 +25,9 @@ assert.ok(lookup('Mund', '名词', 'der').every(entry => entry.genders.includes(
 assert.ok(lookup('Mund', '名词', 'die').every(entry => entry.genders.includes('die')));
 assert.ok(lookup('Freund', '名词', 'der')[0].forms.some(form => form.word === 'Freunde'));
 assert.ok(lookup('Anzug', '名词', 'der')[0].forms.some(form => form.word === 'Anzüge'));
-assert.deepEqual(Array.from(lookup('gut', '形容词/副词')[0].forms, form => form.word), ['besser','am besten']);
+const adjective = {german:'gut',type:'形容词/副词'};
+assert.equal(relations.lookup(adjective,data,'german1')[0].forms.length,0);
+assert.deepEqual(Array.from(relations.lookup(adjective,data,'german2')[0].forms, form => form.word), ['besser','am besten']);
 const summary = (german, type, gender) => Object.fromEntries(relations.grammar({german, type}, lookup(german, type, gender)));
 assert.deepEqual(summary('Mensch', '名词', 'der'), {复数:'Menschen', '阳性弱变化（单数二、三、四格）':'Menschen'});
 assert.deepEqual(summary('Vorname', '名词', 'der'), {复数:'Vornamen'});

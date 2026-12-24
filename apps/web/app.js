@@ -160,7 +160,7 @@ async function handleFiles(files) {
 }
 
 function refreshLibrary() {
-  RelatedWords.setVocabulary(WordRelations.vocabulary(library.files()));
+  RelatedWords.setVocabulary(WordRelations.vocabulary(library.files()), library.current().id);
   ++loadSequence;
   buildAudioIndex(library.files());
   currentFileWords = [];

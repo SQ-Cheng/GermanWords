@@ -27,6 +27,7 @@ const RelatedWords = (() => {
     return (value.pos || []).map(pos => parts[pos] || pos).join(' / ');
   }
   let current = null;
+  let courseId;
   let beforeOpen = () => {};
   let readVocabulary = async () => new Map();
   function close() { if (dialog.open) dialog.close(); }
@@ -54,7 +55,7 @@ const RelatedWords = (() => {
     const plural = document.getElementById('cardPlural');
     plural.hidden = false;
     if (!word) return;
-    const entries = WordRelations.lookup(word, WordRelationsData);
+    const entries = WordRelations.lookup(word, WordRelationsData, courseId);
     const grammar = WordRelations.grammar(word, entries);
     if (grammar.length) {
       for (const [label, value] of grammar) {
@@ -81,7 +82,7 @@ const RelatedWords = (() => {
     const word = WordRelations.key(current.german);
     document.getElementById('relatedWordsTitle').textContent = word;
     content.replaceChildren();
-    const entries = WordRelations.lookup(current, WordRelationsData);
+    const entries = WordRelations.lookup(current, WordRelationsData, courseId);
     const rows = [];
     const grammar = WordRelations.grammar(current, entries);
     if (!entries.length && !grammar.length) text('p', '暂无可用的关联词。', content);
@@ -136,7 +137,8 @@ const RelatedWords = (() => {
       showPreview(word);
       trigger.hidden = !word;
     },
-    setVocabulary(reader) {
+    setVocabulary(reader, course) {
+      courseId = course;
       readVocabulary = reader;
       close();
       current = null;
