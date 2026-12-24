@@ -99,8 +99,7 @@ const WordParser = (function () {
   }
 
   async function inflateBrowser(data) {
-    const stream = new Blob([data])
-      .stream()
+    const stream = new Response(data).body
       .pipeThrough(new DecompressionStream("deflate-raw"));
     return new Uint8Array(await new Response(stream).arrayBuffer());
   }
