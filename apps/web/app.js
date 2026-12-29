@@ -402,7 +402,11 @@ function updateNav() {
 }
 
 function updateUI() {
-  if (currentView !== 'card' || !displayWords.length) RelatedWords.setWord(null);
+  if (currentView !== 'card' || !displayWords.length) {
+    RelatedWords.setWord(null);
+    WordPictures.show(null);
+    Feedback.setWord(null);
+  }
   document.getElementById('lessonTitle').textContent = currentBookNames.length > 1 ? '混合学习' : fileMap[currentFileName] ? StudyLibrary.title(fileMap[currentFileName]) : '德语单词助手';
   document.getElementById('courseName').textContent = currentBookNames.length && currentBookNames.every(name => !fileMap[name].course) ? '我的词表' : library.current().name;
   document.getElementById('lessonCount').textContent = currentFileWords.length ? currentFileWords.length + ' 词' : '离线学习';
@@ -594,6 +598,9 @@ function renderCard(preview = false) {
   document.getElementById("cardIndexInfo").innerText = `${
     currentIndex + 1
   } / ${displayWords.length}`;
+  const visibleWord = currentMode === 'normal' || isRevealed ? word : null;
+  WordPictures.show(visibleWord);
+  Feedback.setWord(visibleWord, pauseStudyAudio);
   RelatedWords.setWord(currentMode === 'normal' ? word : null, pauseStudyAudio);
   updateNav();
 }

@@ -36,15 +36,17 @@ class WebBundle(unittest.TestCase):
             assets = PageAssets()
             assets.feed(html)
             self.assertTrue(assets.paths)
-            for name in ['relations-data.js', 'relations.js', 'related-words.js', 'related-words.css', 'DICTIONARY.md']:
+            for name in ['relations-data.js', 'relations.js', 'related-words.js', 'related-words.css', 'pictures.js', 'feedback.js', 'DICTIONARY.md']:
                 self.assertEqual(bundle.read('GermanWords/' + name), (ROOT / 'shared' / name).read_bytes())
+            for image in (ROOT / 'shared/pictures').iterdir():
+                self.assertEqual(bundle.read('GermanWords/pictures/' + image.name), image.read_bytes())
             for reference in assets.paths:
                 uri = urlsplit(reference)
                 self.assertFalse(uri.scheme or uri.netloc or reference.startswith('/') or '..' in Path(uri.path).parts)
                 self.assertIn('GermanWords/' + uri.path, names, 'Missing local script or stylesheet: ' + reference)
-            for native_only in ['desktop.js', 'feedback.js', 'updateDialog', '../../shared/', '__TAURI__']:
+            for native_only in ['desktop.js', 'updateDialog', '../../shared/', '__TAURI__']:
                 self.assertNotIn(native_only, html)
-            self.assertFalse(any(Path(name).name in {'app-config.json', 'library.json', 'desktop.js', 'feedback.js'} for name in names))
+            self.assertFalse(any(Path(name).name in {'app-config.json', 'library.json', 'desktop.js'} for name in names))
             data = bundle.read('GermanWords/library-data.js').decode('utf-8')
             manifest = json.loads(data.removeprefix('const BuiltInLibrary = ').removesuffix(';\n'))
             expected = {p.relative_to(ROOT / 'shared').as_posix(): p for p in (ROOT / 'shared/words').rglob('*') if p.is_file()}

@@ -51,6 +51,8 @@ const server = http.createServer((request,response) => {
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/web/index.html`);
     await page.waitForFunction(()=>typeof currentFileWords!=='undefined' && currentFileWords.length===65);
     await page.evaluate(()=>{autoPlayEnabled=false;pauseStudyAudio();});
+    await page.locator('#wordPicture').evaluate(img=>img.decode());
+    await page.screenshot({path:path.join(root,'artifacts/picture-mobile.png')});
     await page.locator('#openRelations').tap();
     await page.locator('#relatedWordsDialog').waitFor({state:'visible',timeout:2000});
     await page.locator('#closeRelations').tap();

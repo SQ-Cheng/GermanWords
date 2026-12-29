@@ -9,6 +9,11 @@ module.exports = async function checkRelatedWords(page) {
       navigateTo(displayWords.findIndex(word => WordRelations.lookup(word, WordRelationsData).some(entry => entry.forms.length)));
       pauseStudyAudio();
     });
+    await page.locator('#wordPicture').evaluate(img=>img.decode());
+    await page.evaluate(()=>document.getElementById('showPictures').click());
+    assert.equal(await page.locator('#wordPicture').getAttribute('src'),null);
+    await page.evaluate(()=>document.getElementById('showPictures').click());
+    await page.locator('#wordPicture').evaluate(img=>img.decode());
     const before = await page.evaluate(() => ({index:currentIndex, marks:JSON.stringify(store.readAll())}));
     await page.locator('#cardView').focus();
     await page.keyboard.press('r');
@@ -35,6 +40,8 @@ module.exports = async function checkRelatedWords(page) {
       for (const revealed of [false,true]) {
         if (revealed) await page.keyboard.press('q');
         assert.equal(await page.evaluate(()=>isRevealed),revealed);
+        assert.equal(await page.locator('#wordPicture').isVisible(),revealed);
+        assert.equal(await page.locator('#reportWord').isVisible(),revealed);
         assert.equal(await page.locator('#openRelations').isVisible(),false);
         assert.equal(await page.locator('#relatedPreview').textContent(),'');
         await page.keyboard.press('r');
@@ -46,7 +53,7 @@ module.exports = async function checkRelatedWords(page) {
     assert.equal(await page.locator('#relatedWordsDialog .dictionary-credit').count(),0);
     assert.equal(await page.locator('.dictionary-credit').evaluate(credit=>credit.parentElement.classList.contains('sidebar') && credit.parentElement.lastElementChild===credit),true);
     assert.ok((await page.locator('.dictionary-credit').textContent()).includes('CC BY-SA 4.0'));
-    assert.equal(await page.locator('.dictionary-credit summary').textContent(),'来源与许可');
+    assert.equal(await page.locator('.dictionary-credit > summary').textContent(),'来源与许可');
     assert.equal(await page.locator('.dictionary-credit').evaluate(credit=>credit.open),false);
     await page.locator('#closeRelations').click();
     const libraryHidden=!(await page.locator('.sidebar').isVisible());

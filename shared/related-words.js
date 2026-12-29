@@ -15,6 +15,12 @@ const RelatedWords = (() => {
     '原始词典：https://de.wiktionary.org/\n' +
     '结构化数据：' + WordRelationsData.source.url + '\n' +
     '许可：CC BY-SA 4.0（署名—相同方式共享） ' + WordRelationsData.source.licenseUrl;
+  const pictures = document.createElement('details');
+  pictures.innerHTML = '<summary>图片来自互联网</summary><div></div>';
+  pictures.ontoggle = () => {
+    if (pictures.open && !pictures.lastChild.textContent) pictures.lastChild.textContent = WordPictures.credits();
+  };
+  credit.appendChild(pictures);
   document.querySelector('.sidebar').appendChild(credit);
   const trigger = document.getElementById('openRelations');
   const preview = document.createElement('div');

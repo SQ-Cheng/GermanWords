@@ -12,6 +12,8 @@ with zipfile.ZipFile(output.parent / 'GermanWords-Legacy-Migration.zip', 'w', zi
     for file in sorted(output.iterdir()):
         if file.suffix in {'.html', '.js', '.css'} or file.name == 'DICTIONARY.md':
             archive.write(file, 'De_words_helper.html' if file.name == 'index.html' else file.name)
+    for image in sorted((output / 'pictures').iterdir()):
+        archive.write(image, image.relative_to(output).as_posix())
     archive.write(root / 'shared/app-config.json', 'app-config.json')
     archive.writestr('MIGRATION.txt', 'Extract into your existing Windows HTML folder, replacing application files.\nOpen De_words_helper.html at its ORIGINAL path in the ORIGINAL browser.\nExport stars/settings, then import the JSON into the desktop app.\nYour words folder is not included or changed.\n')
 generated = dict(version=config['versionName'], plugins=dict(updater=dict(pubkey=config['windowsUpdater']['publicKey'])))

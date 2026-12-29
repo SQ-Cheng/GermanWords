@@ -23,11 +23,12 @@ def prepare(platform):
     if platform == 'windows':
         native = ROOT / 'apps/windows/frontend'
         html = html.replace('<!-- update-channel -->', '<label id="updateChannelSetting" class="theme-setting" for="updateChannel" hidden>是否接收测试版更新<select id="updateChannel"><option value="stable">否</option><option value="beta">是</option></select></label>')
-        html = html.replace('<!-- platform-styles -->', '<link rel="stylesheet" href="../../shared/feedback.css">')
+
         html = html.replace('<!-- platform-ui -->', (native / 'update-dialog.html').read_text(encoding='utf-8'))
-        html = html.replace('<script src="browser.js"></script>', '<script src="../../shared/feedback.js"></script><script src="desktop.js"></script>')
+        html = html.replace('<script src="browser.js"></script>', '<script src="desktop.js"></script>')
         shutil.copy2(native / 'desktop.js', output)
     else:
+        html = html.replace('<!-- word-report-upload -->', '<a id="uploadWordReport" href="' + config['feedbackUploadUrl'] + '" target="_blank" rel="noopener noreferrer" hidden>上传反馈文件</a>')
         shutil.copy2(client / 'browser.js', output)
     for name in ['app.js', 'app.css', 'backup.js']:
         shutil.copy2(client / name, output)
@@ -38,6 +39,7 @@ def prepare(platform):
             shutil.copy2(source, output)
     (output / 'index.html').write_text(html, encoding='utf-8', newline='\n')
     shutil.copy2(ROOT / 'shared/DICTIONARY.md', output)
+    shutil.copytree(ROOT / 'shared/pictures', output / 'pictures')
     shutil.copytree(ROOT / 'shared/words', output / 'words')
     manifest = [dict(name=p.name, path=p.relative_to(output).as_posix())
                 for p in sorted((output / 'words').rglob('*')) if p.is_file()]

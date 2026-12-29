@@ -16,3 +16,9 @@
 }
 .theme-setting{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;color:var(--muted);font-size:14px}
 .theme-setting select{flex:1;min-width:120px;max-width:100%;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+
+#showPictures{width:20px;height:20px;accent-color:var(--primary-color);margin:0 8px}
+#wordPicture:not([hidden]){display:block;max-width:min(100%,196px);height:clamp(76px,15vh,148px);object-fit:contain;margin:0 auto 10px;border-radius:12px}
+#wordPicture[src$=".svg"]{max-height:92px}
+.dictionary-credit details div{white-space:pre-line;max-height:32vh;overflow:auto}
+@media (min-width:760px) and (max-height:800px){#wordPicture:not([hidden]){height:clamp(54px,calc(32vh - 166px),90px)}}

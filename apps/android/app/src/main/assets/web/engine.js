@@ -354,7 +354,11 @@
       }
 
       function updateUI() {
-        if (currentView !== 'card' || !displayWords.length) RelatedWords.setWord(null);
+        if (currentView !== 'card' || !displayWords.length) {
+          RelatedWords.setWord(null);
+          WordPictures.show(null);
+          Feedback.setWord(null);
+        }
         const markedCount = currentFileWords.filter((w) => w.marked).length;
         document.getElementById(
           "btnFilter"
@@ -544,6 +548,9 @@
         document.getElementById("cardIndexInfo").innerText = `${
           currentIndex + 1
         } / ${displayWords.length}`;
+        const visibleWord = currentMode === 'normal' || isRevealed ? word : null;
+        WordPictures.show(visibleWord);
+        Feedback.setWord(visibleWord, pauseStudyAudio);
         RelatedWords.setWord(currentMode === 'normal' ? word : null, pauseStudyAudio);
       }
 
