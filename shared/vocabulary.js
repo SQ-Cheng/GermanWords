@@ -43,7 +43,7 @@ const Vocabulary = (function () {
       const parsed = WordParser.parseSheets(await WordParser.read(file, inflateRaw));
       if (!parsed.words.length) throw new Error('词表中没有读到单词：' + name);
       for (const word of parsed.words) {
-        words.push({...word, sourceBook:name, sourceRoot:sourceRoot(file),
+        words.push({...word, course:file.course, sourceBook:name, sourceRoot:sourceRoot(file),
           id:names.length === 1 ? word.id : JSON.stringify([name, word.id])});
       }
       warnings.push(...parsed.warnings);

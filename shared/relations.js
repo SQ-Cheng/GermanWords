@@ -18,6 +18,19 @@ const WordRelations = (() => {
       ['conj', /连词|konjunktion|conjunction/i]
     ].filter(([, pattern]) => pattern.test(type || '')).map(([name]) => name);
   }
+  // Course-specific senses affect the summary only, never the dictionary details.
+  const courses = {
+    german1: {
+      hideDegrees:true,
+      participles:new Map([['heißen','geheißen'], ['um/ziehen','umgezogen'],
+        ['übersetzen','übersetzt'], ['hängen','gehangen']]),
+      plurals:new Map([['Eis','通常用单数']])
+    },
+    german2: {
+      participles:new Map([['wiederholen','wiederholt'], ['sich bewegen','bewegt'],
+        ['sich unterhalten','unterhalten']])
+    }
+  };
   function lookup(word, data, courseId) {
     if (!word || word.thirdPerson || word.pastParticiple) return [];
     const types = parts(word.type);
@@ -27,7 +40,7 @@ const WordRelations = (() => {
       (!types.length || types.includes(entry.pos)) &&
       !(entry.pos === 'noun' && ['der', 'die', 'das'].includes(word.gender) &&
         entry.genders.length && !entry.genders.includes(word.gender)));
-    if (courseId !== 'german1') return matches;
+    if (!courses[courseId]?.hideDegrees) return matches;
     return matches.map(entry => entry.pos === 'adj' ? {
       ...entry, forms:entry.forms.filter(form => form.label !== '比较级' && form.label !== '最高级')
     } : entry);
@@ -42,11 +55,6 @@ const WordRelations = (() => {
     if ('wegen trotz während statt anstatt'.split(' ').includes(name)) return '通常第二格，也可用第三格';
     return '';
   }
-  // The course distinguishes these senses. Other variants remain in the full entry.
-  const courseParticiples = new Map([
-    ['heißen', 'geheißen'], ['um/ziehen', 'umgezogen'], ['wiederholen', 'wiederholt'],
-    ['sich bewegen', 'bewegt'], ['sich unterhalten', 'unterhalten']
-  ]);
   function grammar(word, entries) {
     if (word.thirdPerson || word.pastParticiple) {
       return [
@@ -59,9 +67,8 @@ const WordRelations = (() => {
     const governed = (!word.type || types.includes('prep')) && governedCase(key(word.german));
     if (governed) result.push(['支配格', governed]);
     const name = key(word.german);
-    const courseWord = word.sourceRoot === 'words/german1';
-    const preferred = courseWord && name === 'übersetzen' ? 'übersetzt'
-      : courseWord && name === 'hängen' ? 'gehangen' : courseParticiples.get(name);
+    const course = courses[word.course];
+    const preferred = course?.participles.get(name);
     const selected = preferred ? entries.filter(entry => entry.forms.some(form =>
       form.label === '第二分词' && form.word === preferred)) : entries;
     for (const [source, label] of [
@@ -77,8 +84,8 @@ const WordRelations = (() => {
       // A dash does not license a special plural. Keep other senses in the full dictionary.
       if (source === '复数（主格）') {
         if (word.plural === '—') continue;
-        if (courseWord && name === 'Eis') {
-          result.push([label, '通常用单数']);
+        if (course?.plurals?.has(name)) {
+          result.push([label, course.plurals.get(name)]);
           continue;
         }
         if (values.size > 1 && word.plural?.startsWith('-')) {

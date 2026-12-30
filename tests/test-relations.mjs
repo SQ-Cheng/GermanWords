@@ -30,7 +30,7 @@ assert.equal(relations.lookup(adjective,data,'german1')[0].forms.length,0);
 assert.deepEqual(Array.from(relations.lookup(adjective,data,'german2')[0].forms, form => form.word), ['besser','am besten']);
 const summary = (german, type, gender) => Object.fromEntries(relations.grammar({german, type}, lookup(german, type, gender)));
 function card(fields) {
-  const word = {...fields, sourceRoot:'words/german1'};
+  const word = {...fields, course:'german1'};
   return Object.fromEntries(relations.grammar(word, relations.lookup(word, data)));
 }
 assert.equal(card({german:'Tag', type:'名词', gender:'der', plural:'-e'}).复数, 'Tage');
@@ -41,13 +41,14 @@ for (const german of ['Milch', 'Chemie', 'Unterricht']) {
 assert.deepEqual(card({german:'übersetzen', type:'动词', chinese:'翻译，笔译'}),
   {'第三人称单数（现在时）':'übersetzt', 第二分词:'übersetzt'});
 assert.equal(card({german:'hängen', type:'动词', example:'Die Wanduhr hängt gegenüber dem Bild'}).第二分词, 'gehangen');
+assert.equal(card({german:'um/ziehen',type:'动词'}).第二分词, 'umgezogen');
 assert.equal(summary('hängen', '动词').第二分词, undefined);
 assert.equal(lookup('übersetzen', '动词').length, 2);
 assert.deepEqual(summary('Mensch', '名词', 'der'), {复数:'Menschen', '阳性弱变化（单数二、三、四格）':'Menschen'});
 assert.deepEqual(summary('Vorname', '名词', 'der'), {复数:'Vornamen'});
 assert.deepEqual(summary('Herr', '名词', 'der'), {复数:'Herren', '阳性弱变化（单数二、三、四格）':'Herrn'});
 for (const [word, present, participle] of [
-  ['fahren*','fährt','gefahren'], ['regnen','regnet','geregnet'], ['um/ziehen','zieht um','umgezogen'],
+  ['fahren*','fährt','gefahren'], ['regnen','regnet','geregnet'],
   ['sich vor/bereiten auf+A.','bereitet vor','vorbereitet'], ['sehen*','sieht','gesehen']
 ]) assert.deepEqual(summary(word, '动词'), {'第三人称单数（现在时）':present, 第二分词:participle});
 assert.deepEqual(summary('zu', '副词'), {});
