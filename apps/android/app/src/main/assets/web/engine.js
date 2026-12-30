@@ -508,24 +508,17 @@
         }
 
         // ===== 发音功能 =====
-        const pronounceIcon = document.getElementById("pronounceIcon");
-        if (hasAudio(word)) {
-          pronounceIcon.style.display = "inline";
-          pronounceIcon.onclick = function (e) {
-            e.stopPropagation(); // 阻止卡片整体的 toggleReveal 事件
-            playPronounce(word);
-          };
-        } else {
-          pronounceIcon.style.display = "none";
-          pronounceIcon.onclick = null;
-        }
-
-        // ===== 自动朗读 =====
-        // 4.0 修正：原来每次重绘都延时播放，导致快速翻卡时播出“上一张”的词、
-        // 按 Q 揭晓答案时重复播放。现在只在“德语可见”且内容确实变化时播一次。
         const germanVisible =
           currentMode === "normal" || currentMode === "test-de" || isRevealed;
-        pronounceIcon.style.display = germanVisible && hasAudio(word) ? "inline-flex" : "none";
+        const canPlay = germanVisible && hasAudio(word);
+        const pronounceIcon = document.getElementById("pronounceIcon");
+        pronounceIcon.style.display = canPlay ? "inline-flex" : "none";
+        pronounceIcon.onclick = canPlay ? function (e) {
+          e.stopPropagation();
+          playPronounce(word);
+        } : null;
+
+        // 仅在德语可见且内容变化时自动朗读一次。
         const autoKey =
           currentFileName +
           "#" +
@@ -537,7 +530,7 @@
         if (!preview && autoKey !== lastAutoKey) {
           pauseStudyAudio();
           lastAutoKey = autoKey;
-          if (autoPlayEnabled && germanVisible && hasAudio(word) && audioUnlocked) {
+          if (autoPlayEnabled && canPlay && audioUnlocked) {
             autoPlayTimer = setTimeout(function () {
               autoPlayTimer = null;
               playPronounce(word);
