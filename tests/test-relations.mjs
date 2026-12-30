@@ -27,7 +27,7 @@ assert.ok(lookup('Freund', '名词', 'der')[0].forms.some(form => form.word === 
 assert.ok(lookup('Anzug', '名词', 'der')[0].forms.some(form => form.word === 'Anzüge'));
 const imported = {german:'fahren', type:'动词', thirdPerson:'er fährt', sourceBook:'不规则动词.xlsx'};
 assert.deepEqual(Object.fromEntries(relations.grammar(imported, relations.lookup(imported, data))),
-  {'第三人称单数（现在时）':'er fährt', 第二分词:'gefahren'});
+  {'thirdPerson':'er fährt', pastParticiple:'gefahren'});
 assert.equal(relations.lookup({...imported, course:'german1'}, data).length, 0);
 const adjective = {german:'gut',type:'形容词/副词'};
 assert.equal(relations.lookup(adjective,data,'german1')[0].forms.length,0);
@@ -37,29 +37,29 @@ function card(fields) {
   const word = {...fields, course:'german1'};
   return Object.fromEntries(relations.grammar(word, relations.lookup(word, data)));
 }
-assert.equal(card({german:'Tag', type:'名词', gender:'der', plural:'-e'}).复数, 'Tage');
-assert.equal(card({german:'Eis', type:'名词', chinese:'冰激凌', plural:'-e'}).复数, '通常用单数');
+assert.equal(card({german:'Tag', type:'名词', gender:'der', plural:'-e'}).plural, 'Tage');
+assert.equal(card({german:'Eis', type:'名词', chinese:'冰激凌', plural:'-e'}).plural, '通常用单数');
 for (const german of ['Milch', 'Chemie', 'Unterricht']) {
-  assert.equal(card({german, type:'名词', plural:'—'}).复数, undefined);
+  assert.equal(card({german, type:'名词', plural:'—'}).plural, undefined);
 }
 assert.deepEqual(card({german:'übersetzen', type:'动词', chinese:'翻译，笔译'}),
-  {'第三人称单数（现在时）':'übersetzt', 第二分词:'übersetzt'});
-assert.equal(card({german:'hängen', type:'动词', example:'Die Wanduhr hängt gegenüber dem Bild'}).第二分词, 'gehangen');
-assert.equal(card({german:'um/ziehen',type:'动词'}).第二分词, 'umgezogen');
-assert.equal(summary('hängen', '动词').第二分词, undefined);
+  {'thirdPerson':'übersetzt', pastParticiple:'übersetzt'});
+assert.equal(card({german:'hängen', type:'动词', example:'Die Wanduhr hängt gegenüber dem Bild'}).pastParticiple, 'gehangen');
+assert.equal(card({german:'um/ziehen',type:'动词'}).pastParticiple, 'umgezogen');
+assert.equal(summary('hängen', '动词').pastParticiple, undefined);
 assert.equal(lookup('übersetzen', '动词').length, 2);
-assert.deepEqual(summary('Mensch', '名词', 'der'), {复数:'Menschen', '阳性弱变化（单数二、三、四格）':'Menschen'});
-assert.deepEqual(summary('Vorname', '名词', 'der'), {复数:'Vornamen'});
-assert.deepEqual(summary('Herr', '名词', 'der'), {复数:'Herren', '阳性弱变化（单数二、三、四格）':'Herrn'});
+assert.deepEqual(summary('Mensch', '名词', 'der'), {plural:'Menschen', 'weak':'Menschen'});
+assert.deepEqual(summary('Vorname', '名词', 'der'), {plural:'Vornamen'});
+assert.deepEqual(summary('Herr', '名词', 'der'), {plural:'Herren', 'weak':'Herrn'});
 for (const [word, present, participle] of [
   ['fahren*','fährt','gefahren'], ['regnen','regnet','geregnet'],
   ['sich vor/bereiten auf+A.','bereitet vor','vorbereitet'], ['sehen*','sieht','gesehen']
-]) assert.deepEqual(summary(word, '动词'), {'第三人称单数（现在时）':present, 第二分词:participle});
+]) assert.deepEqual(summary(word, '动词'), {'thirdPerson':present, pastParticiple:participle});
 assert.deepEqual(summary('zu', '副词'), {});
-assert.deepEqual(summary('zu', '副词/介词/小品词'), {支配格:'第三格'});
-assert.deepEqual(summary('in', '介词'), {支配格:'第三格 / 第四格'});
-assert.deepEqual(summary('für', '介词'), {支配格:'第四格'});
-assert.deepEqual(summary('als', '连词/介词'), {支配格:'与所指成分同格'});
+assert.deepEqual(summary('zu', '副词/介词/小品词'), {governedCase:'第三格'});
+assert.deepEqual(summary('in', '介词'), {governedCase:'第三格 / 第四格'});
+assert.deepEqual(summary('für', '介词'), {governedCase:'第四格'});
+assert.deepEqual(summary('als', '连词/介词'), {governedCase:'与所指成分同格'});
 assert.equal(relations.grammar({german:'Versichertenkarte',type:'名词',plural:'-n'}, [])[0][1], 'Versichertenkarten');
 assert.equal(relations.grammar({german:'Obst',type:'名词',plural:'—'}, []).length, 0);
 const fixture = {entries:{arm:[{pos:'adj',genders:[]},{pos:'verb',genders:[]}],
@@ -76,8 +76,8 @@ for (const [word, entries] of Object.entries(data.entries)) {
     assert.ok(entry.forms.length || entry.derived.length || entry.related.length);
     assert.ok(entry.derived.length <= 12 && entry.related.length <= 12);
     for (const form of entry.forms) {
-      assert.ok(form.word && form.label && !['-', '—', '?'].includes(form.word));
-      if (form.label === '完成时助动词') assert.ok(['haben', 'sein'].includes(form.word));
+      assert.ok(form.word && form.kind && !['-', '—', '?'].includes(form.word));
+      if (form.kind === 'auxiliary') assert.ok(['haben', 'sein'].includes(form.word));
     }
   }
   relations.lookup({german:word},data);

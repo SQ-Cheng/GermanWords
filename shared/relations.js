@@ -42,7 +42,7 @@ const WordRelations = (() => {
         entry.genders.length && !entry.genders.includes(word.gender)));
     if (!courses[courseId]?.hideDegrees) return matches;
     return matches.map(entry => entry.pos === 'adj' ? {
-      ...entry, forms:entry.forms.filter(form => form.label !== '比较级' && form.label !== '最高级')
+      ...entry, forms:entry.forms.filter(form => form.kind !== 'comparative' && form.kind !== 'superlative')
     } : entry);
   }
   // Common prepositions, including those in imported books without a dictionary entry.
@@ -59,46 +59,41 @@ const WordRelations = (() => {
     const result = [];
     const types = parts(word.type);
     const governed = (!word.type || types.includes('prep')) && governedCase(key(word.german));
-    if (governed) result.push(['支配格', governed]);
+    if (governed) result.push(['governedCase', governed]);
     const name = key(word.german);
     const course = courses[word.course];
     const preferred = course?.participles.get(name);
     const selected = preferred ? entries.filter(entry => entry.forms.some(form =>
-      form.label === '第二分词' && form.word === preferred)) : entries;
-    for (const [source, label] of [
-      ['复数（主格）', '复数'], ['阳性弱变化（单数二、三、四格）', '阳性弱变化（单数二、三、四格）'],
-      ['现在时（er/sie/es）', '第三人称单数（现在时）'], ['第二分词', '第二分词'],
-      ['比较级', '比较级'], ['最高级', '最高级']
-    ]) {
-      const supplied = source === '现在时（er/sie/es）' ? word.thirdPerson
-        : source === '第二分词' ? word.pastParticiple : '';
+      form.kind === 'pastParticiple' && form.word === preferred)) : entries;
+    for (const kind of ['plural', 'weak', 'thirdPerson', 'pastParticiple', 'comparative', 'superlative']) {
+      const supplied = kind === 'thirdPerson' || kind === 'pastParticiple' ? word[kind] : '';
       if (supplied) {
-        result.push([label, supplied]);
+        result.push([kind, supplied]);
         continue;
       }
       const values = new Set();
       for (const entry of selected) {
-        const form = entry.forms.find(form => form.label === source);
+        const form = entry.forms.find(form => form.kind === kind);
         if (form) values.add(form.word);
       }
       // A dash does not license a special plural. Keep other senses in the full dictionary.
-      if (source === '复数（主格）') {
+      if (kind === 'plural') {
         if (word.plural === '—') continue;
         if (course?.plurals?.has(name)) {
-          result.push([label, course.plurals.get(name)]);
+          result.push([kind, course.plurals.get(name)]);
           continue;
         }
         if (values.size > 1 && word.plural?.startsWith('-')) {
           const expected = name + word.plural.slice(1);
-          if (values.has(expected)) result.push([label, expected]);
+          if (values.has(expected)) result.push([kind, expected]);
           continue;
         }
       }
-      if (source === '复数（主格）' && !values.size && types.includes('noun')) {
+      if (kind === 'plural' && !values.size && types.includes('noun')) {
         if (word.plural === '（复数）') values.add(key(word.german));
         if (/^-(n|en|e|er|s)$/.test(word.plural)) values.add(key(word.german) + word.plural.slice(1));
       }
-      if (values.size === 1) result.push([label, [...values][0]]);
+      if (values.size === 1) result.push([kind, [...values][0]]);
     }
     return result;
   }

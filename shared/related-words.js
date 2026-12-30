@@ -27,6 +27,18 @@ const RelatedWords = (() => {
   preview.id = 'relatedPreview';
   document.getElementById('exampleArea').after(preview);
   const content = document.getElementById('relatedWordsContent');
+  const formLabels = {
+    plural:'复数（主格）',
+    weak:'阳性弱变化（单数二、三、四格）',
+    thirdPerson:'现在时（er/sie/es）',
+    pastParticiple:'第二分词',
+    comparative:'比较级',
+    superlative:'最高级',
+    past:'过去时（ich）',
+    auxiliary:'完成时助动词',
+    governedCase:'支配格',
+  };
+  const summaryLabels = {...formLabels, plural:'复数', thirdPerson:'第三人称单数（现在时）'};
   const parts = {noun:'名词', verb:'动词', adj:'形容词', adv:'副词', pron:'代词', prep:'介词', conj:'连词', name:'专名',
     intj:'感叹词', prefix:'前缀', suffix:'后缀', abbrev:'缩写', num:'数词', particle:'小品词', phrase:'短语', postp:'后置词', det:'限定词'};
   function partNames(value) {
@@ -50,7 +62,7 @@ const RelatedWords = (() => {
     for (const value of values) {
       const item = text('li', '', items);
       text('strong', value.word, item);
-      const note = [value.label, partNames(value),
+      const note = [formLabels[value.kind], partNames(value),
         value.sense && '义项 ' + value.sense, value.note].filter(Boolean).join(' · ');
       if (note) text('span', note, item);
       rows.push({item, value});
@@ -64,9 +76,9 @@ const RelatedWords = (() => {
     const entries = WordRelations.lookup(word, WordRelationsData, courseId);
     const grammar = WordRelations.grammar(word, entries);
     if (grammar.length) {
-      for (const [label, value] of grammar) {
-        if (label === '复数') plural.hidden = true;
-        text('small', label, text('span', value, preview));
+      for (const [kind, value] of grammar) {
+        if (kind === 'plural') plural.hidden = true;
+        text('small', summaryLabels[kind], text('span', value, preview));
       }
       return;
     }
@@ -92,9 +104,9 @@ const RelatedWords = (() => {
     const rows = [];
     const grammar = WordRelations.grammar(current, entries);
     if (!entries.length && !grammar.length) text('p', '暂无可用的关联词。', content);
-    for (const [label, value] of grammar) {
+    for (const [kind, value] of grammar) {
       const line = text('p', '', content);
-      text('span', label, line);
+      text('span', summaryLabels[kind], line);
       text('strong', value, line);
     }
     const more = entries.length ? text('details', '', content) : null;

@@ -24,28 +24,28 @@ for (const course of ['german1', 'german2']) {
   }
 }
 
-function formLabel(form, pos) {
+function formKind(form, pos) {
   const tags = new Set(form.tags || []);
   if (['rare', 'archaic', 'obsolete', 'outdated', 'dated', 'nonstandard', 'processual-passive', 'statal-passive', 'subjunctive-i', 'subjunctive-ii'].some(tag => tags.has(tag))) return '';
-  if (pos === 'noun') return tags.has('nominative') && tags.has('plural') ? '复数（主格）' : '';
+  if (pos === 'noun') return tags.has('nominative') && tags.has('plural') ? 'plural' : '';
   if (pos === 'adj') {
-    if (tags.has('comparative') && !['masculine','feminine','neuter','singular','plural'].some(tag => tags.has(tag))) return '比较级';
-    if (tags.has('superlative') && !['masculine','feminine','neuter','singular','plural'].some(tag => tags.has(tag))) return '最高级';
+    if (tags.has('comparative') && !['masculine','feminine','neuter','singular','plural'].some(tag => tags.has(tag))) return 'comparative';
+    if (tags.has('superlative') && !['masculine','feminine','neuter','singular','plural'].some(tag => tags.has(tag))) return 'superlative';
   }
   if (pos !== 'verb') return '';
   if (form.source) return ''; // The main table already supplies concise principal parts.
-  if (tags.has('auxiliary') && ['haben', 'sein'].includes(form.form)) return '完成时助动词';
-  if (tags.has('participle-2') || (tags.has('participle') && tags.has('perfect'))) return '第二分词';
-  if (tags.has('present') && (form.pronouns || []).some(p => p === 'er' || p === 'es')) return '现在时（er/sie/es）';
-  if (tags.has('past') && (form.pronouns || []).includes('ich')) return '过去时（ich）';
+  if (tags.has('auxiliary') && ['haben', 'sein'].includes(form.form)) return 'auxiliary';
+  if (tags.has('participle-2') || (tags.has('participle') && tags.has('perfect'))) return 'pastParticiple';
+  if (tags.has('present') && (form.pronouns || []).some(p => p === 'er' || p === 'es')) return 'thirdPerson';
+  if (tags.has('past') && (form.pronouns || []).includes('ich')) return 'past';
   return '';
 }
 function forms(row) {
   const seen = new Set(), result = [];
   for (const form of row.forms || []) {
-    const label = formLabel(form, row.pos);
-    if (!label || !form.form || ['-', '—', '?'].includes(form.form)) continue;
-    const value = {word:form.form, label};
+    const kind = formKind(form, row.pos);
+    if (!kind || !form.form || ['-', '—', '?'].includes(form.form)) continue;
+    const value = {word:form.form, kind};
     if (form.sense_index) value.sense = form.sense_index;
     if (form.raw_tags?.length) value.note = form.raw_tags.join(' · ');
     const id = JSON.stringify(value);
@@ -56,7 +56,7 @@ function forms(row) {
     const singular = (row.forms || []).filter(form => form.tags?.includes('singular'));
     for (const word of [row.word + 'n', row.word + 'en']) {
       if (['genitive', 'dative', 'accusative'].every(tag => singular.some(form => form.form === word && form.tags.includes(tag)))) {
-        result.push({word, label:'阳性弱变化（单数二、三、四格）'});
+        result.push({word, kind:'weak'});
         break;
       }
     }
