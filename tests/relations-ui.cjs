@@ -12,7 +12,8 @@ module.exports = async function checkRelatedWords(page) {
     await page.locator('#wordPicture').evaluate(img=>img.decode());
     await page.evaluate(async () => {
       const image = document.getElementById('wordPicture');
-      WordPictures.show({german:'interessant'});
+      const [, words] = WordPicturesData.find(([file]) => file.endsWith('.svg'));
+      WordPictures.show({german:words[0]});
       await image.decode();
       image.src = 'data:image/svg+xml,broken';
     });

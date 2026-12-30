@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>德语单词助手</title><script src="theme.js"></script><script src="playback.js"></script><script src="vocabulary.js"></script><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="related-words.css"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="progress.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="feedback.css"></head><body>
+<title>德语单词助手</title><script src="theme.js"></script><script src="playback.js"></script><script src="vocabulary.js"></script><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="pictures.css"><link rel="stylesheet" href="related-words.css"><link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="progress.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="feedback.css"></head><body>
 <div id="scrim" onclick="closeLibrary()"></div>
 <aside class="sidebar" id="library" aria-label="词库与设置"><div class="drawer-heading"><h2>词库与设置</h2><button class="icon-btn" onclick="closeLibrary()" aria-label="关闭词库">×</button></div>
 <label class="course-setting" for="courseSelect">课程<select id="courseSelect" aria-label="课程"></select></label>
@@ -29,4 +29,4 @@
 <div id="emptyState" class="empty-state"><h3>请选择词表</h3><button class="upload-btn" onclick="openLibrary()">打开我的词库</button></div></div>
 <footer class="study-footer"><div class="study-position"><span id="cardIndexInfo" class="counter-info"></span><span class="swipe-hint">左右翻页</span></div><input id="studyProgress" type="range" min="0" max="0" step="1" value="0" disabled aria-label="学习进度" oninput="previewProgress(this.value)" onchange="seekProgress(this.value)"></footer></main><div id="notice" class="notice" aria-live="polite"></div>
 <script src="parser.js"></script><script src="audio.js"></script><script src="marks.js"></script><script src="library.js"></script><script src="relations-data.js"></script><script src="relations.js"></script><script src="related-words.js"></script>
-  <script src="pictures.js"></script><script src="engine.js"></script><script src="feedback.js"></script><script src="mobile.js"></script><script src="word-fit.js"></script></body></html>
+  <script src="pictures-data.js"></script><script src="pictures.js"></script><script src="engine.js"></script><script src="feedback.js"></script><script src="mobile.js"></script><script src="word-fit.js"></script></body></html>

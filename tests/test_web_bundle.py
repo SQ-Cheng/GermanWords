@@ -36,8 +36,11 @@ class WebBundle(unittest.TestCase):
             assets = PageAssets()
             assets.feed(html)
             self.assertTrue(assets.paths)
-            for name in ['relations-data.js', 'relations.js', 'related-words.js', 'related-words.css', 'pictures.js', 'feedback.js', 'DICTIONARY.md']:
+            for name in ['relations-data.js', 'relations.js', 'related-words.js', 'related-words.css', 'pictures-data.js', 'pictures.js', 'pictures.css', 'feedback.js', 'DICTIONARY.md']:
                 self.assertEqual(bundle.read('GermanWords/' + name), (ROOT / 'shared' / name).read_bytes())
+            pictures = bundle.read('GermanWords/pictures-data.js').decode('utf-8')
+            entries = json.loads(pictures.split('const WordPicturesData = ', 1)[1].removesuffix(';\n'))
+            self.assertCountEqual([entry[0] for entry in entries], [p.name for p in (ROOT / 'shared/pictures').iterdir()])
             for image in (ROOT / 'shared/pictures').iterdir():
                 self.assertEqual(bundle.read('GermanWords/pictures/' + image.name), image.read_bytes())
             for reference in assets.paths:

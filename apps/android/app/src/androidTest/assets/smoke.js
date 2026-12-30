@@ -6,7 +6,8 @@
     autoPlayEnabled=false;
     pauseStudyAudio();
     const illustration = new Image();
-    illustration.src = 'pictures/1F913.svg';
+    const [svg] = WordPicturesData.find(([file]) => file.endsWith('.svg'));
+    illustration.src = 'pictures/' + svg;
     await illustration.decode();
     isFilterActive=false;
     currentView='card';

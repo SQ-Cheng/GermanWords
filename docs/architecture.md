@@ -8,6 +8,7 @@
 | 公共课程目录 | `shared/library.js` 管理课程、内置与导入文件及稳定词表键，不解析或播放；`library.css` 提供课程选择器和词库分组样式 |
 | 公共偏好 | `shared/marks.js` 保存原单元星标，存储不可用时降级到会话内存；`playback.js` 保存并校验语速，不访问页面 |
 | 离线词典 | `shared/relations-data.js` 是经过筛选的开放词典数据；`relations.js` 只按词头、词性、冠词查询；`related-words.js` / `.css` 共用详情展示，键盘 R 行为也共用 |
+| 离线配图 | `shared/pictures-data.js` 记录文件名、词头和来源许可，文件放在 `shared/pictures/`。`pictures.js` 和 `pictures.css` 负责匹配、显隐、放大和卡片排版 |
 | 公共反馈表单 | `shared/feedback.js` / `.css` 负责表单、校验和提交状态；发送函数由平台适配层注入 |
 | 公共主题 | `shared/theme.js` 保存主题并设置页面主题；`theme.css` 定义配色 |
 | Android 界面 | `apps/android/app/src/main/assets/web/`：HTML、CSS、`engine.js` 负责学习交互；`mobile.js` 负责 Android 偏好、进度、触摸和原生桥接适配 |
@@ -25,7 +26,7 @@
 
 课程选择保存于本机，切换时清空搜索和星标筛选并加载该课程首份词表，保留学习模式、视图及已有星标。桌面导入沿用会话生命周期，新一批替换上一批导入文件，内置资源始终保留；Android 沿用原生持久导入。切换课程不删除或隐藏导入词表。桌面备份增加可选 `course`，Android 偏好增加 `course`；旧备份缺少课程时按德语（1）解释，非法课程在替换状态前拒绝。Android 每词表进度仍通过稳定键恢复。构建目录不入库。
 
-浏览器版不包含原生更新、反馈发送器或来源配置。反馈打开 GitHub，更新通过替换离线包；不引入代理、后台服务或 Service Worker。静态网站方式需要访问服务器，离线保证由完整 ZIP 提供。桌面备份保留原 `GermanWords-Windows` 格式以兼容既有数据；浏览器与 WebView 存储相互隔离，通过备份迁移。
+浏览器版不包含原生更新、反馈发送器或来源配置。设置中的反馈打开 GitHub，卡片反馈生成 JSON 文件供用户上传，更新通过替换离线包；不引入代理、后台服务或 Service Worker。静态网站方式需要访问服务器，离线保证由完整 ZIP 提供。桌面备份保留原 `GermanWords-Windows` 格式以兼容既有数据；浏览器与 WebView 存储相互隔离，通过备份迁移。
 
 Android 与桌面保留各自界面与平台会话状态，不用通用控制器强行统一列表、音频播放器和 Android 备份流程。重复的解析、搜索、录音匹配、星标和语速规则则只在共享层维护。浏览器 Blob URL 的创建/释放由客户端负责，原生播放器的生命周期由 Java 宿主负责。
 
