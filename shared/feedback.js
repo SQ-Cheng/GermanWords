@@ -68,7 +68,7 @@ const Feedback = (() => {
     } catch (_) { complete(false); }
   };
   return {
-    setWord(word, pause) {
+    setWord(word, pause, findAudio) {
       current = word;
       flag.hidden = !word;
       flag.onclick = event => {
@@ -79,7 +79,9 @@ const Feedback = (() => {
         const image = document.getElementById('wordPicture').getAttribute('src');
         Feedback.open([
           '单词：' + current.german, '词表：' + book, '词条：' + current.id,
-          '录音：' + (current.pronounce || '未指定'), '图片：' + (image || '未显示')
+          '指定录音：' + (current.pronounce || '未指定'),
+          '匹配录音：' + (findAudio(current)?.name || '未匹配'),
+          '图片：' + (image || '未显示')
         ].join('\n'));
       };
     },

@@ -554,7 +554,7 @@ function renderCard(preview = false) {
   } / ${displayWords.length}`;
   const visibleWord = revealed ? word : null;
   WordPictures.show(visibleWord);
-  Feedback.setWord(visibleWord, pauseStudyAudio);
+  Feedback.setWord(visibleWord, pauseStudyAudio, findAudioFile);
   RelatedWords.setWord(showRelations ? word : null, pauseStudyAudio);
   updateNav();
 }

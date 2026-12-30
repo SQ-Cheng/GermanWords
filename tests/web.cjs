@@ -79,6 +79,8 @@ async function checkEdition(browser, url, offline, name) {
     const downloadReport = page.waitForEvent('download');
     await page.locator('#feedbackSubmit').click();
     const report = JSON.parse(fs.readFileSync(await (await downloadReport).path(),'utf8'));
+    const matchedAudio = await page.evaluate(() => findAudioFile(displayWords[currentIndex]).name);
+    assert.ok(report.message.includes('匹配录音：' + matchedAudio));
     assert.ok(report.message.includes('语音缺失') && report.message.includes('lernen'));
     assert.equal(await page.locator('#uploadWordReport').isVisible(), true);
     await page.locator('#feedbackCancel').click();
