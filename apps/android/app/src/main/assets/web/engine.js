@@ -265,17 +265,7 @@
       // keepIndex：重新筛选或恢复进度时尽量保留位置
       function refreshDisplayList(keepIndex, selectedId) {
         pauseStudyAudio();
-        let baseList = orderedWords.slice();
-
-        // 筛选
-        if (isFilterActive) {
-          baseList = baseList.filter(function (w) {
-            return w.marked;
-          });
-        }
-
-        baseList = baseList.filter(word => Vocabulary.matches(word, searchQuery));
-        displayWords = baseList;
+        displayWords = Vocabulary.studyWords(orderedWords, searchQuery, isFilterActive, currentMode);
         currentIndex = keepIndex
           ? Math.min(currentIndex, Math.max(0, displayWords.length - 1))
           : 0;
@@ -302,12 +292,9 @@
 
       // === 模式与视图 ===
       function changeMode() {
-        pauseStudyAudio();
-        currentMode = document.getElementById("modeSelect").value;
-        isRevealed = false; // 切换模式时重置显示状态
         revealedListIds.clear();
-        lastAutoKey = null;
-        updateUI();
+        currentMode = document.getElementById("modeSelect").value;
+        refreshDisplayList(true, displayWords[currentIndex]?.id);
       }
 
       function toggleFilter() {
@@ -369,7 +356,7 @@
         const emptyEl = document.getElementById("emptyState");
         emptyEl.style.display = "none";
         if (displayWords.length === 0) {
-          if ((isFilterActive || searchQuery) && currentFileWords.length > 0) {
+          if (currentFileWords.length > 0) {
             cardCont.style.display = currentView === "card" ? "flex" : "none";
             listCont.style.display = currentView === "list" ? "flex" : "none";
             renderEmptyView();
@@ -392,11 +379,12 @@
       }
 
       function renderEmptyView() {
+        const message = searchQuery ? '未找到匹配单词' : isFilterActive ? '没有星标单词' : '没有含中文释义的单词';
         if (currentView === "card") {
           const cardEl = document.getElementById("cardView");
           cardEl.className = "card bg-other";
           document.getElementById("germanArea").classList.remove("hidden-content");
-          document.getElementById("cardGerman").innerText = searchQuery ? "未找到匹配单词" : "没有星标单词";
+          document.getElementById("cardGerman").innerText = message;
           document.getElementById("chineseArea").style.visibility = "hidden";
           document.getElementById("metaArea").style.visibility = "hidden";
           document.getElementById("cardIndexInfo").innerText = "";
@@ -410,7 +398,7 @@
           document.querySelector("#wordTable tbody").innerHTML =
             '<tr><td colspan="' +
             cols +
-            '" style="text-align:center;padding:30px;color:var(--muted);">' + (searchQuery ? '未找到匹配单词' : '没有星标单词') + '</td></tr>';
+            '" style="text-align:center;padding:30px;color:var(--muted);">' + message + '</td></tr>';
         }
       }
 

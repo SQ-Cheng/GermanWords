@@ -10,6 +10,13 @@ assert.equal(vocabulary.matches(word,'lernen'),false);
 assert.equal(vocabulary.matches({german:'<b>literal</b>'},'<b>'),true);
 console.log('PASS: German/Chinese search, case, whitespace, decomposed Unicode, umlauts and sharp s.');
 
+const words = [{german:'gehen', chinese:'  ', marked:true}, word];
+assert.deepEqual(vocabulary.studyWords(words, '', false, 'normal'), words);
+for (const mode of ['test-de', 'test-zh']) {
+  assert.deepEqual(vocabulary.studyWords(words, '', false, mode), [word]);
+  assert.deepEqual(vocabulary.studyWords(words, 'gehen', true, mode), []);
+}
+
 const parser={
   normPath:value=>value.toLowerCase(),
   read:async file=>file.words,

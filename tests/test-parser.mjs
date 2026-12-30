@@ -19,6 +19,7 @@ for (const [index, name] of books.entries()) {
   const file = {arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)};
   const browser = parser.parseSheets(await parser.read(file));
   const native = parser.parseSheets(await parser.read(file, data => inflateRawSync(data)));
+  assert.ok(browser.words.every(word => word.chinese.trim()), name);
   assert.deepEqual(plain(browser), plain(native), name + ': browser/native decompression');
   assert.equal(browser.words.length, counts[index], name);
   assert.equal(browser.warnings.length, 0, name);
@@ -39,6 +40,7 @@ for (const [name, count] of Object.entries(secondCourse)) {
   const file = {arrayBuffer:async () => bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
   const browser = parser.parseSheets(await parser.read(file));
   const native = parser.parseSheets(await parser.read(file,data => inflateRawSync(data)));
+  assert.ok(browser.words.every(word => word.chinese.trim()), name);
   assert.deepEqual(plain(browser),plain(native),name);
   assert.equal(browser.words.length,count,name);
   assert.equal(browser.warnings.length,0,name);

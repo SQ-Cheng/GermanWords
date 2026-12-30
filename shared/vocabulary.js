@@ -8,6 +8,10 @@ const Vocabulary = (function () {
     const text = normalize(query);
     return !text || normalize(word.german).includes(text) || normalize(word.chinese).includes(text);
   }
+  function studyWords(words, query, markedOnly, mode) {
+    return words.filter(word => (!markedOnly || word.marked) &&
+      (mode === 'normal' || word.chinese.trim()) && matches(word, query));
+  }
   function sourceRoot(file) {
     return file.root || WordParser.normPath(file.webkitRelativePath || file.name).split('/').slice(0, -1).join('/');
   }
@@ -46,5 +50,5 @@ const Vocabulary = (function () {
     }
     return {words, warnings};
   }
-  return {matches, sourceRoot, selectionKey, readBooks, navigate};
+  return {matches, studyWords, sourceRoot, selectionKey, readBooks, navigate};
 })();
