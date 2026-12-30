@@ -38,11 +38,14 @@ const WordPictures = (() => {
     render();
     try { localStorage.setItem(preference, String(toggle.checked)); } catch (_) {}
   };
-  function show(word) {
+  function fileFor(word) {
     const name = word && Vocabulary.wordKey(word.german);
     // Ambiguous headwords may have only qualified mappings, with no generic fallback.
-    const next = word && (files.get(word.gender + ' ' + name) ||
+    return word && (files.get(word.gender + ' ' + name) ||
       files.get(word.type + ' ' + name) || files.get(name));
+  }
+  function show(word) {
+    const next = fileFor(word);
     if (file === next) return;
     file = next;
     render();
@@ -52,5 +55,5 @@ const WordPictures = (() => {
       '补充插图：OpenMoji 贡献者 · https://openmoji.org/ · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/\n\n' +
       WordPicturesData.map(([file, words, source]) => words.join('、') + ' · ' + source).join('\n\n');
   }
-  return {show, credits};
+  return {show, credits, fileFor};
 })();

@@ -46,6 +46,34 @@ async function checkEdition(browser, url, offline, name) {
     await ready(page);
     assert.equal(await page.locator('#appVersion').textContent(), ' · ' + version);
     assert.equal(await page.evaluate(() => typeof window.__TAURI__), 'undefined');
+    if (offline && name === 'chromium') {
+      await page.evaluate(async () => {
+        const keys = new Set();
+        const image = new Image();
+        for (const [file, words, source] of WordPicturesData) {
+          for (const key of words) {
+            if (!key || keys.has(key)) throw Error('Invalid picture key: ' + key);
+            keys.add(key);
+          }
+          image.src = 'pictures/' + file;
+          await image.decode();
+          if (file.endsWith('.webp')) {
+            const {naturalWidth:w, naturalHeight:h} = image;
+            if (Math.min(w,h) < 480 || Math.max(w,h) > 1080) throw Error(file);
+            if (!/^.+ · .*?(CC |CC0|Public domain).*https?:/.test(source)) throw Error(source);
+          } else if (!source.startsWith('OpenMoji ')) throw Error(source);
+        }
+        const uncovered = new Set('und denn bis zu oder aber als zwar während doch sicher sondern doch/jedoch obwohl'.split(' '));
+        uncovered.add('so dass');
+        for (const file of library.files().filter(file => file.course && file.name.endsWith('.xlsx'))) {
+          const {words} = WordParser.parseSheets(await WordParser.read(file));
+          for (const word of words) {
+            const key = Vocabulary.wordKey(word.german);
+            if (!WordPictures.fileFor(word) && !uncovered.has(key)) throw Error('Missing picture: ' + key);
+          }
+        }
+      });
+    }
     await page.locator('#reportWord').click();
     await page.locator('#wordIssues input').first().check();
     const downloadReport = page.waitForEvent('download');
