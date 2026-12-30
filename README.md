@@ -8,7 +8,7 @@ GermanWords 是离线德语词汇学习工具，提供 Android、Windows 客户�
 
 致谢：王老师，以及开发之前版本的同学。
 
-[下载与历史版本](https://github.com/SQ-Cheng/GermanWords/releases) · [问题与建议](https://github.com/SQ-Cheng/GermanWords/issues) · [Android 使用说明（PDF）](output/pdf/GermanWordsAndroid-User-Guide.pdf)
+[下载与历史版本](https://github.com/SQ-Cheng/GermanWords/releases) · [问题与建议](https://github.com/SQ-Cheng/GermanWords/issues) · [三端使用说明（PDF）](output/pdf/GermanWords-User-Guide.pdf)
 
 ## 功能
 
@@ -34,7 +34,7 @@ GermanWords 是离线德语词汇学习工具，提供 Android、Windows 客户�
 
 **macOS / Linux 等桌面系统：**下载浏览器版，完整解压 `GermanWords-Web-…zip` 后用近期版本的 Safari、Firefox、Chrome 或 Edge 打开其中的 `GermanWords/index.html`，无需安装运行环境。浏览器版通过下载新包更新；星标和设置请定期导出备份，路径或浏览器变化可能隔离本地存储。使用与兼容性边界见 [浏览器版说明](apps/web/README.md)。
 
-旧 Windows HTML 版迁移到桌面版时，需运行新的安装包；可使用发布页提供的迁移 ZIP，在原页面地址导出星标与设置，再导入桌面版。操作见 [Windows 说明](apps/windows/README.md)。PDF 对应早期 Android 界面，具体操作以当前应用及平台文档为准。
+旧 Windows HTML 版迁移到桌面版时，需运行新的安装包；可使用发布页提供的迁移 ZIP，在原页面地址导出星标与设置，再导入桌面版。操作见 [Windows 说明](apps/windows/README.md)。
 
 ## 源码与开发
 
