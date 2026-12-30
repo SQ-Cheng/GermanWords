@@ -58,7 +58,10 @@ const WordRelations = (() => {
     const types = parts(word.type);
     const governed = (!word.type || types.includes('prep')) && governedCase(key(word.german));
     if (governed) result.push(['支配格', governed]);
-    const preferred = courseParticiples.get(key(word.german));
+    const name = key(word.german);
+    const courseWord = word.sourceRoot === 'words/german1';
+    const preferred = courseWord && name === 'übersetzen' ? 'übersetzt'
+      : courseWord && name === 'hängen' ? 'gehangen' : courseParticiples.get(name);
     const selected = preferred ? entries.filter(entry => entry.forms.some(form =>
       form.label === '第二分词' && form.word === preferred)) : entries;
     for (const [source, label] of [
@@ -71,11 +74,24 @@ const WordRelations = (() => {
         const form = entry.forms.find(form => form.label === source);
         if (form) values.add(form.word);
       }
+      // A dash does not license a special plural. Keep other senses in the full dictionary.
+      if (source === '复数（主格）') {
+        if (word.plural === '—') continue;
+        if (courseWord && name === 'Eis') {
+          result.push([label, '通常用单数']);
+          continue;
+        }
+        if (values.size > 1 && word.plural?.startsWith('-')) {
+          const expected = name + word.plural.slice(1);
+          if (values.has(expected)) result.push([label, expected]);
+          continue;
+        }
+      }
       if (source === '复数（主格）' && !values.size && types.includes('noun')) {
         if (word.plural === '（复数）') values.add(key(word.german));
         if (/^-(n|en|e|er|s)$/.test(word.plural)) values.add(key(word.german) + word.plural.slice(1));
       }
-      if (values.size) result.push([label, [...values].join(' / ')]);
+      if (values.size === 1) result.push([label, [...values][0]]);
     }
     return result;
   }
