@@ -35,7 +35,7 @@ final class UpdateManager implements AutoCloseable {
     UpdateManager(MainActivity activity) {
         this.activity=activity;
         try(InputStream in=activity.getAssets().open("web/app-config.json")) {
-            config=new JSONObject(new String(read(in,65536),StandardCharsets.UTF_8));
+            config=new JSONObject(new String(ServiceHttp.read(in,65536),StandardCharsets.UTF_8));
         } catch(Exception e) { config=new JSONObject(); }
     }
 
@@ -78,7 +78,8 @@ final class UpdateManager implements AutoCloseable {
         worker.execute(() -> {
             try {
                 if(!manual && System.currentTimeMillis()-activity.getSharedPreferences("updates",0).getLong("lastCheck_"+channel,0)<86400000L) return;
-                JSONObject release=verifyRelease(download(config.getJSONObject("manifestPaths").getString(channel),65536),channel);
+                URL index=downloadUrl(config.getJSONObject("manifestPaths").getString(channel));
+                JSONObject release=verifyRelease(ServiceHttp.request(index,index.getHost(),null,null,65536),channel);
                 PackageInfo installed=installed();
                 boolean newer=compareVersions(release.getString("versionName"),installed.versionName)>0 && release.getLong("versionCode")>version(installed);
                 activity.getSharedPreferences("updates",0).edit().putLong("lastCheck_"+channel,System.currentTimeMillis()).apply();
@@ -114,14 +115,12 @@ final class UpdateManager implements AutoCloseable {
         if("stable".equals(channel) && !name.matches("[0-9]+\\.[0-9]+\\.[0-9]+"))throw new IOException("正式版通道包含测试版本");
         if(!name.matches("[0-9]+\\.[0-9]+\\.[0-9]+(?:-beta\\.[0-9]+)?")
                 || !asset.getString("file").equals(name+"/GermanWords-Android-"+name+".apk")
-                || !asset.getString("sha256").matches("[a-f0-9]{64}") || asset.getLong("size")<=0 || asset.getLong("size")>33554432)throw new IOException("安装包信息无效");
+                || !asset.getString("sha256").matches("[a-f0-9]{64}") || asset.getLong("size")<=0)throw new IOException("安装包信息无效");
         return release;
     }
 
-    private static byte[] read(InputStream in,int limit) throws IOException { return ServiceHttp.read(in,limit); }
-    private byte[] download(String path,int limit) throws Exception {
-        URL url=new URL(config.getString("shareUrl")+"files/?p="+URLEncoder.encode(path,"UTF-8")+"&raw=1&t="+System.currentTimeMillis());
-        return ServiceHttp.request(url,new URL(config.getString("shareUrl")).getHost(),null,null,limit);
+    private URL downloadUrl(String path) throws Exception {
+        return new URL(config.getString("shareUrl")+"files/?p="+URLEncoder.encode(path,"UTF-8")+"&raw=1&t="+System.currentTimeMillis());
     }
     private PackageInfo installed() throws PackageManager.NameNotFoundException {
         return activity.getPackageManager().getPackageInfo(activity.getPackageName(),signatureFlags());
@@ -152,8 +151,10 @@ final class UpdateManager implements AutoCloseable {
             try {
                 file=File.createTempFile("update-", ".apk", activity.getCacheDir());
                 JSONObject asset=release.getJSONObject("android");
-                byte[] data=download('/'+asset.getString("file"),asset.getInt("size"));
-                try(OutputStream out=new FileOutputStream(file)) { out.write(data); }
+                URL url=downloadUrl('/'+asset.getString("file"));
+                try(OutputStream out=new FileOutputStream(file)) {
+                    ServiceHttp.request(url,url.getHost(),null,null,asset.getLong("size"),out);
+                }
                 verifyPackage(file, release);
                 saved=savePending(file, release);
             } catch(Exception e) { message("更新未完成，请检查网络后重试"); }
@@ -166,7 +167,7 @@ final class UpdateManager implements AutoCloseable {
     }
     private void verifyPackage(File file,JSONObject release) throws Exception {
         JSONObject asset=release.getJSONObject("android");
-        if(file.length()!=asset.getLong("size") || file.length()>33554432)throw new IOException("安装包大小不匹配");
+        if(file.length()!=asset.getLong("size") || file.length()<=0)throw new IOException("安装包大小不匹配");
         MessageDigest digest=MessageDigest.getInstance("SHA-256");
         try(InputStream in=new FileInputStream(file)) {
             byte[] buffer=new byte[16384];int count;
@@ -221,7 +222,8 @@ final class UpdateManager implements AutoCloseable {
                 if(Build.VERSION.SDK_INT>=31)params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
                 sessionId=installer.createSession(params);
                 try(PackageInstaller.Session session=installer.openSession(sessionId);InputStream in=new FileInputStream(file);OutputStream out=session.openWrite("base.apk",0,file.length())) {
-                    byte[] buffer=new byte[16384];int count;while((count=in.read(buffer))!=-1)out.write(buffer,0,count);session.fsync(out);
+                    ServiceHttp.copy(in,out,file.length());
+                    session.fsync(out);
                 }
                 Intent result=new Intent(activity,UpdateReceiver.class);
                 int flags=PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0);

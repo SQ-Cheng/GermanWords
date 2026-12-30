@@ -271,14 +271,18 @@ class ReleaseInputs(unittest.TestCase):
                 self.assertEqual(run.call_args.args[0][-1], apk.name)
                 self.assertEqual(run.call_args.kwargs['cwd'], apk.parent)
 
-    def test_apk_size_matches_client_limit_before_running_sdk(self):
+    def test_large_apk_reaches_sdk_validation_but_empty_apk_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             apk = Path(directory) / 'test.apk'
-            for size in [0, 33554433]:
-                with apk.open('wb') as file: file.truncate(size)
-                with patch.object(publisher, 'sdk_tool') as sdk:
-                    with self.assertRaisesRegex(ValueError, '32 MiB'): publisher.verify_apk(apk, self.config)
-                    sdk.assert_not_called()
+            apk.touch()
+            with self.assertRaisesRegex(ValueError, 'empty'):
+                publisher.verify_apk(apk, self.config)
+            with apk.open('wb') as file:
+                file.truncate(33554433)
+            with patch.object(publisher, 'sdk_tool', return_value='aapt'), patch.object(publisher.subprocess, 'check_output', return_value='invalid package') as run:
+                with self.assertRaisesRegex(ValueError, 'package/version'):
+                    publisher.verify_apk(apk, self.config)
+                run.assert_called_once()
 
 
 if __name__ == '__main__':

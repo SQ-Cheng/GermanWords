@@ -43,7 +43,7 @@ Android 校验签名载荷 schema 和所选 channel，同时要求 versionCode �
 
 ## 发布器边界
 
-`tools/publish-update.py` 使用 Android SDK 和官方 Minisign 校验输入，再按构建通道生成索引：测试版仅更新 beta，正式版更新 stable 并同步 beta。APK 不超过 32 MiB，每份索引不超过 64 KiB。上传前读取两个已存在的通道索引，跨通道检查 versionCode，拒绝重复使用或回退；目标入口也不得版本回退，正式版同步 beta 时保留更高测试版本。上传 API 通过 `relative_path` 创建版本子目录，工具从客户端只读入口读回核验全部安装包后，最后替换根索引并逐一读回；同名版本包内容不可变。GitHub 发布独立执行。具体命令与迁移要求见维护要求。
+`tools/publish-update.py` 使用 Android SDK 和官方 Minisign 校验输入，再按构建通道生成索引：测试版仅更新 beta，正式版更新 stable 并同步 beta。每份索引不超过 64 KiB。Android 按签名清单中的文件长度流式下载 APK，下载完成后核对长度、SHA-256 和安装包身份。上传前读取两个已存在的通道索引，跨通道检查 versionCode，拒绝重复使用或回退；目标入口也不得版本回退，正式版同步 beta 时保留更高测试版本。上传 API 通过 `relative_path` 创建版本子目录，工具从客户端只读入口读回核验全部安装包后，最后替换根索引并逐一读回；同名版本包内容不可变。GitHub 发布独立执行。具体命令与迁移要求见维护要求。
 
 ## 意见反馈
 

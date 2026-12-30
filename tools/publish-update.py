@@ -44,8 +44,8 @@ def sdk_tool(name):
 
 
 def verify_apk(apk, config):
-    if not 0 < apk.stat().st_size <= 33554432:
-        raise ValueError('APK exceeds the Android 32 MiB limit or is empty')
+    if apk.stat().st_size == 0:
+        raise ValueError('APK is empty')
     # Some Windows SDK tools cannot open a non-ASCII absolute path. Let the OS
     # select the working directory and pass only the package's filename.
     badging = subprocess.check_output([sdk_tool('aapt'), 'dump', 'badging', apk.name], cwd=apk.parent, encoding='utf-8')
