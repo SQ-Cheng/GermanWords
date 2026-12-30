@@ -493,7 +493,7 @@ function renderCard(preview = false) {
     genderEl.style.display = "none";
   }
   document.getElementById("cardPlural").innerText =
-    word.type.includes("名词") && word.plural
+    word.type.includes("名词") && word.plural && word.plural !== "—"
       ? `Plural: ${word.plural}`
       : "";
 

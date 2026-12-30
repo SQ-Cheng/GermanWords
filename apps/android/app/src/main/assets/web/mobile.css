@@ -104,6 +104,14 @@ tr.marked{border-color:var(--mark)}
 .large-text .card-german{font-size:clamp(24px,6vw,32px);padding:4px 0}
 .large-text .card-chinese{font-size:18px;line-height:1.3;margin-bottom:6px}
 .large-text .card-example{font-size:13px;line-height:1.4;margin-top:6px}
+@container (max-width:539px){
+  .large-text .card-details.illustrated{display:flex;flex-direction:column;flex-shrink:1;min-height:0;gap:6px}
+  .large-text #showPicture:not([hidden]){min-height:80px;flex-shrink:1}
+  .large-text .card-copy{flex:none;width:100%}
+  .large-text .illustrated .card-heading{flex-wrap:nowrap}
+  .large-text .illustrated #germanArea{min-width:0}
+  .large-text .illustrated .card-example{padding:4px;line-height:1.25}
+}
 .large-text .mode-select{font-size:12px}
 @media(max-width:350px){.large-text .top-bar{flex-wrap:wrap}.large-text .mode-select{flex:none;width:100%}}
 
