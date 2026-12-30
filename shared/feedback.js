@@ -15,6 +15,7 @@ const Feedback = (() => {
   document.body.appendChild(dialog);
   const uploadLink = document.getElementById('uploadWordReport');
   if (uploadLink) dialog.querySelector('form').appendChild(uploadLink);
+  const description = document.getElementById('feedbackDescription');
   const message = document.getElementById('feedbackMessage');
   const status = document.getElementById('feedbackStatus');
   const issues = document.getElementById('wordIssues');
@@ -75,14 +76,14 @@ const Feedback = (() => {
         event.stopPropagation();
         if (!current || busy) return;
         pause();
-        const book = current.sourceBook || '';
+        const audio = findAudio(current);
         const image = document.getElementById('wordPicture').getAttribute('src');
-        Feedback.open([
-          '单词：' + current.german, '词表：' + book, '词条：' + current.id,
+        const details = current.course ? [
+          '词表：' + current.sourceBook,
           '指定录音：' + (current.pronounce || '未指定'),
-          '匹配录音：' + (findAudio(current)?.name || '未匹配'),
-          '图片：' + (image || '未显示')
-        ].join('\n'));
+          '匹配录音：' + (audio ? audio.course ? audio.name : '导入录音' : '未匹配')
+        ] : ['导入词表', '匹配录音：' + (audio ? '有' : '无')];
+        Feedback.open(['单词：' + current.german, ...details, '图片：' + (image || '未显示')].join('\n'));
       };
     },
     open(report = '') {
@@ -90,6 +91,9 @@ const Feedback = (() => {
         if (draft !== report) document.getElementById('feedbackForm').reset();
         draft = report;
         issues.hidden = !draft;
+        description.textContent = draft
+          ? '将附带当前单词、词表来源、录音匹配和配图信息。请勿填写敏感信息。'
+          : '请勿填写密码等敏感信息。';
         message.required = !draft;
         message.maxLength = draft ? 1000 : 4000;
         document.getElementById('feedbackTitle').textContent = draft ? draft.split('\n')[0] : '意见反馈';

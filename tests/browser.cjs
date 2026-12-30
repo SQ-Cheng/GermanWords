@@ -383,6 +383,16 @@ process.chdir(path.resolve(__dirname,'..'));
       await page.locator('#wordIssues input').last().check();
       await page.locator('#feedbackSubmit').click();
       const report = await page.evaluate(()=>feedbackCalls[2]);
+      await page.locator('#feedbackCancel').click();
+      await page.evaluate(() => {
+        Feedback.setWord({german:'Test', sourceBook:'private-folder/book.xlsx',
+          id:'private-id', pronounce:'private-audio.mp3'}, () => {}, () => ({name:'private-file.mp3'}));
+      });
+      await page.locator('#reportWord').click();
+      await page.locator('#wordIssues input').first().check();
+      await page.locator('#feedbackSubmit').click();
+      const imported = await page.evaluate(()=>feedbackCalls[3]);
+      assert.ok(imported.includes('导入词表') && !imported.includes('private'));
       assert.ok(report.includes(word.trim()) && report.includes('语音缺失') && report.includes('图片不适合'));
       await page.locator('#feedbackCancel').click();
       await page.close();
