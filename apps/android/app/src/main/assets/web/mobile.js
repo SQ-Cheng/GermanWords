@@ -74,7 +74,14 @@ function closeLibrary() {
   document.getElementById('library').classList.remove('open');
   document.getElementById('scrim').classList.remove('open');
 }
-function handleAndroidBack() { if (RelatedWords.back()) return true; if (typeof Feedback !== 'undefined' && Feedback.back()) return true; if (libraryOpen) { closeLibrary(); return true; } return false; }
+function handleAndroidBack() {
+  const picture = document.querySelector('#pictureViewer[open]');
+  if (picture) { picture.close(); return true; }
+  if (RelatedWords.back()) return true;
+  if (typeof Feedback !== 'undefined' && Feedback.back()) return true;
+  if (libraryOpen) { closeLibrary(); return true; }
+  return false;
+}
 function setImportBusy(busy) {
   importBusy = busy;
   document.querySelectorAll('.btn-group button').forEach(b => b.disabled = busy);
@@ -178,7 +185,7 @@ function seekProgress(value) {
 let touchStart = null;
 const card = document.getElementById('cardView');
 card.addEventListener('touchstart', e => {
-  if (e.target.closest('button') || e.touches.length !== 1) { touchStart = null; return; }
+  if (e.target.closest('button:not(#showPicture)') || e.touches.length !== 1) { touchStart = null; return; }
   const body = card.querySelector('.card-body');
   touchStart = { x:e.touches[0].clientX, y:e.touches[0].clientY,
     atEnd:body.scrollTop + body.clientHeight >= body.scrollHeight - 2 };

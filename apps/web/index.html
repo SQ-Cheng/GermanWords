@@ -54,12 +54,17 @@
           <button id="btnPrevCard" class="nav-btn" title="上一个（← 或 2）" aria-label="上一个"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
           <button id="btnNextCard" class="nav-btn" title="下一个（→ 或 4）" aria-label="下一个"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="card-body">
-            <div id="germanArea" class="card-content-area"><img id="wordPicture" hidden alt="" draggable="false"><div class="card-german" id="cardGerman">Willkommen</div></div>
-            <button id="pronounceIcon" class="pronounce-icon" style="display:none" aria-label="播放发音">♪</button>
-            <div id="chineseArea" class="card-content-area"><div class="card-chinese" id="cardChinese"></div></div>
-            <div id="metaArea" class="card-content-area"><div class="card-tags"><span class="tag" id="cardType"></span><span class="tag" id="cardGender" style="display:none"></span></div><div class="card-plural" id="cardPlural"></div></div>
-            <div id="exampleArea" class="card-content-area"><div class="card-example" id="cardExample"></div></div>
-            <div class="hint-text" id="clickHint">点击卡片或按 Q 显示答案</div>
+            <div class="card-details">
+              <button id="showPicture" type="button" aria-label="查看大图" hidden><img id="wordPicture" alt="" draggable="false"></button>
+              <div class="card-copy">
+                <div class="card-heading"><div id="germanArea" class="card-content-area"><div class="card-german" id="cardGerman">Willkommen</div></div>
+                  <button id="pronounceIcon" class="pronounce-icon" style="display:none" aria-label="播放发音">♪</button></div>
+                <div id="chineseArea" class="card-content-area"><div class="card-chinese" id="cardChinese"></div></div>
+                <div id="metaArea" class="card-content-area"><div class="card-tags"><span class="tag" id="cardType"></span><span class="tag" id="cardGender" style="display:none"></span></div><div class="card-plural" id="cardPlural"></div></div>
+                <div id="exampleArea" class="card-content-area"><div class="card-example" id="cardExample"></div></div>
+                <div class="hint-text" id="clickHint">点击卡片或按 Q 显示答案</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

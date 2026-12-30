@@ -43,6 +43,9 @@ h1 { font-size: 24px; overflow-wrap: anywhere; }
 .card-wrapper { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; gap: 14px; }
 .card { position: relative; width: 100%; max-width: 780px; height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 28px; box-shadow: 0 8px 28px var(--shadow); padding: 18px 14px; display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; grid-template-rows: minmax(0, 1fr); column-gap: 12px; align-items: center; text-align: center; cursor: pointer; }
 .card-body { grid-column: 2; grid-row: 1; height: 100%; min-height: 0; min-width: 0; padding: 48px 0 6px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; overscroll-behavior: contain; }
+.card:has(.illustrated) { max-width: 900px; }
+.card-details { display: contents; }
+.illustrated .card-german:not(.article-stacked) .article-hint { display: inline; margin-right: 10px; }
 .card .nav-btn { grid-row: 1; }
 #btnPrevCard { grid-column: 1; }
 #btnNextCard { grid-column: 3; }

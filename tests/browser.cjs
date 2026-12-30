@@ -57,8 +57,15 @@ process.chdir(path.resolve(__dirname,'..'));
               renderCard();
               const card = document.querySelector('.card-body');
               const bounds = card.getBoundingClientRect(), style = getComputedStyle(card);
-              const top = document.getElementById('germanArea').getBoundingClientRect().top - bounds.top - parseFloat(style.borderTopWidth) - parseFloat(style.paddingTop);
-              const bottom = bounds.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom) - document.getElementById('clickHint').getBoundingClientRect().bottom;
+              const layout = card.querySelector('.illustrated');
+              const top = (layout || document.getElementById('germanArea')).getBoundingClientRect().top - bounds.top - parseFloat(style.borderTopWidth) - parseFloat(style.paddingTop);
+              const bottom = bounds.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom) - (layout || document.getElementById('clickHint')).getBoundingClientRect().bottom;
+              if (layout) {
+                const image = layout.querySelector('#showPicture').getBoundingClientRect();
+                const copy = layout.querySelector('.card-copy').getBoundingClientRect();
+                if (innerWidth === 1280 ? image.right > copy.left : image.bottom > copy.top)
+                  failures.push('picture placement: ' + displayWords[currentIndex].german);
+              }
               if (card.scrollHeight <= card.clientHeight + 1 && Math.abs(top - bottom) > 2)
                 failures.push(displayWords[currentIndex].german);
               if (top < -1) failures.push('clipped: ' + displayWords[currentIndex].german);
@@ -96,7 +103,7 @@ process.chdir(path.resolve(__dirname,'..'));
         const beginning=document.getElementById('germanArea').getBoundingClientRect().top>=body.getBoundingClientRect().top;
         body.scrollTop=body.scrollHeight;
         const result=beginning && body.scrollTop>0 && button.getBoundingClientRect().top===before
-          && document.getElementById('clickHint').getBoundingClientRect().bottom<=body.getBoundingClientRect().bottom;
+          && document.getElementById('cardExample').getBoundingClientRect().bottom<=body.getBoundingClientRect().bottom;
         renderCard();body.scrollTop=0;
         return result;
       }),true,'long card content scrolls from beginning to end while side buttons remain fixed');

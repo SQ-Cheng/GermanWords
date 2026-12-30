@@ -53,6 +53,13 @@ const server = http.createServer((request,response) => {
     await page.evaluate(()=>{autoPlayEnabled=false;pauseStudyAudio();});
     await page.locator('#wordPicture').evaluate(img=>img.decode());
     await page.screenshot({path:path.join(root,'artifacts/picture-mobile.png')});
+    const photo = await page.locator('#wordPicture').boundingBox();
+    const heading = await page.locator('#cardGerman').boundingBox();
+    assert.ok(photo.height > 120 && photo.y + photo.height <= heading.y);
+    await page.locator('#wordPicture').tap();
+    assert.equal(await page.locator('#pictureViewer').isVisible(), true);
+    assert.equal(await page.evaluate(()=>handleAndroidBack()), true);
+    assert.equal(await page.locator('#pictureViewer').isVisible(), false);
     await page.locator('#openRelations').tap();
     await page.locator('#relatedWordsDialog').waitFor({state:'visible',timeout:2000});
     await page.locator('#closeRelations').tap();

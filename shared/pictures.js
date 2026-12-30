@@ -505,13 +505,29 @@ const WordPictures = (() => {
     for (const name of words) files.set(name, file);
   }
   const image = document.getElementById('wordPicture');
+  const button = document.getElementById('showPicture');
+  const layout = button.parentElement;
+  const viewer = document.createElement('dialog');
+  viewer.id = 'pictureViewer';
+  viewer.setAttribute('aria-label', '单词图片，点击关闭');
+  const fullImage = new Image();
+  viewer.append(fullImage);
+  document.body.append(viewer);
+  button.onclick = event => {
+    event.stopPropagation();
+    fullImage.src = image.src;
+    viewer.showModal();
+  };
+  viewer.onclick = () => viewer.close();
+
   const toggle = document.getElementById('showPictures');
   const preference = 'german_show_pictures_v1';
   try { toggle.checked = localStorage.getItem(preference) !== 'false'; } catch (_) {}
   let file;
   function render() {
-    image.hidden = !toggle.checked || !file;
-    if (image.hidden) image.removeAttribute('src');
+    button.hidden = !toggle.checked || !file;
+    layout.classList.toggle('illustrated', !button.hidden);
+    if (button.hidden) image.removeAttribute('src');
     else image.setAttribute('src', 'pictures/' + file);
   }
   toggle.onchange = () => {
