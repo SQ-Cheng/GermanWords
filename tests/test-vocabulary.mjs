@@ -17,6 +17,16 @@ for (const mode of ['test-de', 'test-zh']) {
   assert.deepEqual(vocabulary.studyWords(words, 'gehen', true, mode), []);
 }
 
+for (const mode of ['normal','test-zh','test-de']) {
+  for (const answer of [false,true]) {
+    const state = vocabulary.visibility(mode, answer);
+    assert.equal(state.showRelations, mode === 'normal');
+    assert.equal(state.germanVisible, answer || mode !== 'test-zh');
+    assert.equal(state.chineseVisible, answer || mode !== 'test-de');
+    assert.equal(state.revealed, answer || mode === 'normal');
+  }
+}
+
 const parser={
   normPath:value=>value.toLowerCase(),
   read:async file=>file.words,

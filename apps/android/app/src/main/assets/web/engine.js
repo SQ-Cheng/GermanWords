@@ -412,13 +412,8 @@
           cardEl.dataset.word = wordKey;
         }
 
-        // 1. 设置背景色 (核心修改逻辑)
-        // 如果不是普通模式，且答案未揭晓，强制使用白色背景 (bg-other)
-        let bgClass = getBgClass(word);
-        if (currentMode !== "normal" && !isRevealed) {
-          bgClass = "bg-other";
-        }
-
+        const {revealed, germanVisible, chineseVisible, showRelations} = Vocabulary.visibility(currentMode, isRevealed);
+        const bgClass = revealed ? getBgClass(word) : "bg-other";
         cardEl.className = `card ${bgClass}`;
         if (word.marked) cardEl.classList.add("marked");
         else cardEl.classList.remove("marked");
@@ -465,39 +460,15 @@
         const metaArea = document.getElementById("metaArea");
         const hintText = document.getElementById("clickHint");
 
-        // 默认全部显示
-        germanArea.classList.remove("hidden-content");
-        chineseArea.classList.remove("hidden-content");
-        metaArea.classList.remove("hidden-content");
-        exampleArea.classList.remove("hidden-content");
+        germanArea.classList.toggle("hidden-content", !germanVisible);
+        metaArea.classList.toggle("hidden-content", !germanVisible);
+        chineseArea.classList.toggle("hidden-content", !chineseVisible);
+        exampleArea.classList.toggle("hidden-content", !revealed);
         chineseArea.style.visibility = "";
         metaArea.style.visibility = "";
-        hintText.style.opacity = "0";
-        hintText.hidden = currentMode === "normal" || isRevealed;
+        hintText.style.opacity = revealed ? "0" : "1";
+        hintText.hidden = revealed;
 
-        // 例句在自测模式下必须等揭晓后才出现（例句里通常就有这个词）
-        if (currentMode !== "normal" && !isRevealed && word.example) {
-          exampleArea.classList.add("hidden-content");
-        }
-
-        if (currentMode === "test-zh") {
-          // 中文自测：一开始只显示中文
-          if (!isRevealed) {
-            germanArea.classList.add("hidden-content");
-            metaArea.classList.add("hidden-content");
-            hintText.style.opacity = "1";
-          }
-        } else if (currentMode === "test-de") {
-          // 德语自测：一开始只显示德语（隐藏中文）
-          if (!isRevealed) {
-            chineseArea.classList.add("hidden-content");
-            hintText.style.opacity = "1";
-          }
-        }
-
-        // ===== 发音功能 =====
-        const germanVisible =
-          currentMode === "normal" || currentMode === "test-de" || isRevealed;
         const canPlay = germanVisible && hasAudio(word);
         const pronounceIcon = document.getElementById("pronounceIcon");
         pronounceIcon.style.display = canPlay ? "inline-flex" : "none";
@@ -529,10 +500,10 @@
         document.getElementById("cardIndexInfo").innerText = `${
           currentIndex + 1
         } / ${displayWords.length}`;
-        const visibleWord = currentMode === 'normal' || isRevealed ? word : null;
+        const visibleWord = revealed ? word : null;
         WordPictures.show(visibleWord);
         Feedback.setWord(visibleWord, pauseStudyAudio);
-        RelatedWords.setWord(currentMode === 'normal' ? word : null, pauseStudyAudio);
+        RelatedWords.setWord(showRelations ? word : null, pauseStudyAudio);
       }
 
       function renderList() {
@@ -544,9 +515,7 @@
           ? "轻点词条切换星标，点 ♪ 听发音" : "轻点词条查看答案，点 ☆ 切换星标";
         displayWords.forEach(function (word, index) {
           const tr = document.createElement("tr");
-          const revealed = currentMode === "normal" || revealedListIds.has(word.id);
-          const showGerman = currentMode !== "test-zh" || revealed;
-          const showChinese = currentMode !== "test-de" || revealed;
+          const {revealed, germanVisible, chineseVisible} = Vocabulary.visibility(currentMode, revealedListIds.has(word.id));
           tr.className = revealed ? getBgClass(word) : "bg-other";
           tr.dataset.wordId = word.id;
           tr.tabIndex = 0;
@@ -561,10 +530,10 @@
 
           // 逐格用 textContent 填充：词条里出现 < > & 也不会把表格结构弄坏
           [
-            showGerman ? displayG : "",
-            showChinese ? word.chinese : "",
-            showGerman ? word.type : "",
-            showGerman ? word.plural || "" : "",
+            germanVisible ? displayG : "",
+            chineseVisible ? word.chinese : "",
+            germanVisible ? word.type : "",
+            germanVisible ? word.plural || "" : "",
             revealed ? word.example || "" : "",
           ].forEach(
             function (text) {
@@ -579,11 +548,11 @@
           const star = document.createElement("button");
           star.className = "list-star";
           star.textContent = word.marked ? "★" : "☆";
-          star.setAttribute("aria-label", "星标 " + (showGerman ? word.german : word.chinese));
+          star.setAttribute("aria-label", "星标 " + (germanVisible ? word.german : word.chinese));
           star.setAttribute("aria-pressed", String(word.marked));
           star.onclick = function (e) { e.stopPropagation(); currentIndex = index; toggleMark(word); };
           tdPronounce.appendChild(star);
-          if (showGerman && hasAudio(word)) {
+          if (germanVisible && hasAudio(word)) {
             const audio = document.createElement("button");
             audio.className = "list-audio";
             audio.textContent = "♪";

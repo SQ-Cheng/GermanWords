@@ -8,6 +8,12 @@ const Vocabulary = (function () {
     const text = normalize(query);
     return !text || normalize(word.german).includes(text) || normalize(word.chinese).includes(text);
   }
+  function visibility(mode, answerShown) {
+    const normal = mode === 'normal';
+    const revealed = normal || answerShown;
+    return {revealed, germanVisible:revealed || mode === 'test-de',
+      chineseVisible:revealed || mode === 'test-zh', showRelations:normal};
+  }
   function studyWords(words, query, markedOnly, mode) {
     return words.filter(word => (!markedOnly || word.marked) &&
       (mode === 'normal' || word.chinese.trim()) && matches(word, query));
@@ -50,5 +56,5 @@ const Vocabulary = (function () {
     }
     return {words, warnings};
   }
-  return {matches, studyWords, sourceRoot, selectionKey, readBooks, navigate};
+  return {matches, visibility, studyWords, sourceRoot, selectionKey, readBooks, navigate};
 })();

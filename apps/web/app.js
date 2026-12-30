@@ -462,13 +462,8 @@ function renderCard(preview = false) {
   const word = displayWords[currentIndex];
   const cardEl = document.getElementById("cardView");
 
-  // 1. 设置背景色 (核心修改逻辑)
-  // 如果不是普通模式，且答案未揭晓，强制使用白色背景 (bg-other)
-  let bgClass = getBgClass(word);
-  if (currentMode !== "normal" && !isRevealed) {
-    bgClass = "bg-other";
-  }
-
+  const {revealed, germanVisible, chineseVisible, showRelations} = Vocabulary.visibility(currentMode, isRevealed);
+  const bgClass = revealed ? getBgClass(word) : "bg-other";
   cardEl.className = `card ${bgClass}`;
   if (word.marked) cardEl.classList.add("marked");
   else cardEl.classList.remove("marked");
@@ -518,38 +513,14 @@ function renderCard(preview = false) {
   const metaArea = document.getElementById("metaArea");
   const hintText = document.getElementById("clickHint");
 
-  // 默认全部显示
-  germanArea.classList.remove("hidden-content");
-  chineseArea.classList.remove("hidden-content");
-  metaArea.classList.remove("hidden-content");
-  exampleArea.classList.remove("hidden-content");
-  hintText.style.opacity = "0";
-  chineseArea.style.visibility = '';
-  metaArea.style.visibility = '';
+  germanArea.classList.toggle("hidden-content", !germanVisible);
+  metaArea.classList.toggle("hidden-content", !germanVisible);
+  chineseArea.classList.toggle("hidden-content", !chineseVisible);
+  exampleArea.classList.toggle("hidden-content", !revealed);
+  chineseArea.style.visibility = "";
+  metaArea.style.visibility = "";
+  hintText.style.opacity = revealed ? "0" : "1";
 
-  // 例句在自测模式下必须等揭晓后才出现（例句里通常就有这个词）
-  if (currentMode !== "normal" && !isRevealed && word.example) {
-    exampleArea.classList.add("hidden-content");
-  }
-
-  if (currentMode === "test-zh") {
-    // 中文自测：一开始只显示中文
-    if (!isRevealed) {
-      germanArea.classList.add("hidden-content");
-      metaArea.classList.add("hidden-content");
-      hintText.style.opacity = "1";
-    }
-  } else if (currentMode === "test-de") {
-    // 德语自测：一开始只显示德语（隐藏中文）
-    if (!isRevealed) {
-      chineseArea.classList.add("hidden-content");
-      hintText.style.opacity = "1";
-    }
-  }
-
-  // ===== 发音功能 =====
-  const germanVisible =
-    currentMode === "normal" || currentMode === "test-de" || isRevealed;
   const canPlay = germanVisible && hasAudio(word);
   const pronounceIcon = document.getElementById("pronounceIcon");
   pronounceIcon.style.display = canPlay ? "inline-flex" : "none";
@@ -581,10 +552,10 @@ function renderCard(preview = false) {
   document.getElementById("cardIndexInfo").innerText = `${
     currentIndex + 1
   } / ${displayWords.length}`;
-  const visibleWord = currentMode === 'normal' || isRevealed ? word : null;
+  const visibleWord = revealed ? word : null;
   WordPictures.show(visibleWord);
   Feedback.setWord(visibleWord, pauseStudyAudio);
-  RelatedWords.setWord(currentMode === 'normal' ? word : null, pauseStudyAudio);
+  RelatedWords.setWord(showRelations ? word : null, pauseStudyAudio);
   updateNav();
 }
 
@@ -593,9 +564,7 @@ function renderList() {
   tbody.innerHTML = "";
 
   displayWords.forEach(function (word, index) {
-    const revealed = currentMode === 'normal' || revealedListIds.has(word.id);
-    const germanVisible = currentMode !== 'test-zh' || revealed;
-    const chineseVisible = currentMode !== 'test-de' || revealed;
+    const {revealed, germanVisible, chineseVisible} = Vocabulary.visibility(currentMode, revealedListIds.has(word.id));
     const tr = document.createElement("tr");
     tr.className = revealed ? getBgClass(word) : 'bg-other';
     if (word.marked) tr.classList.add("marked");
