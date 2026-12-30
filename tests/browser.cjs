@@ -351,16 +351,6 @@ process.chdir(path.resolve(__dirname,'..'));
       assert.deepEqual(await page.evaluate(()=>feedbackCalls),['test feedback <b>literal</b>','test feedback <b>literal</b>']);
       await page.locator('#feedbackCancel').click();
       assert.equal(await page.evaluate(()=>document.activeElement.tagName),'MAIN','closing feedback restores study focus');
-      const word = await page.locator('#cardGerman').innerText();
-      await page.locator('#reportWord').click();
-      await page.locator('#feedbackSubmit').click();
-      assert.equal(await page.evaluate(()=>feedbackCalls.length),2);
-      await page.locator('#wordIssues input').first().check();
-      await page.locator('#wordIssues input').last().check();
-      await page.locator('#feedbackSubmit').click();
-      const report = await page.evaluate(()=>feedbackCalls[2]);
-      assert.ok(report.includes(word.trim()) && report.includes('语音缺失') && report.includes('图片不适合'));
-      await page.locator('#feedbackCancel').click();
       await page.evaluate(()=>{window.testFonts=[...document.querySelectorAll('h1,h2,p,span,select,input,button,textarea')]
         .filter(el=>!el.matches('.nav-btn,.star-mark,.pronounce-icon,.icon-button'))
         .map(el=>[el,parseFloat(getComputedStyle(el).fontSize)]);});
@@ -376,6 +366,18 @@ process.chdir(path.resolve(__dirname,'..'));
       assert.deepEqual(errors,[]);
       console.log(`PASS: ${html}: 580 words, 493 audio matches, checkbox mixing, unique IDs, source-aware stars/audio, reversible shuffle/search, normal card replay, live/persisted playback speed, self-test, list, keyboard and themes`);
       await page.screenshot({path:'artifacts/windows-dark.png'});
+      assert.equal(await page.locator('#reportWord').isVisible(),false);
+      await page.evaluate(()=>switchView('card'));
+      const word = await page.evaluate(()=>displayWords[currentIndex].german);
+      await page.locator('#reportWord').click();
+      await page.locator('#feedbackSubmit').click();
+      assert.equal(await page.evaluate(()=>feedbackCalls.length),2);
+      await page.locator('#wordIssues input').first().check();
+      await page.locator('#wordIssues input').last().check();
+      await page.locator('#feedbackSubmit').click();
+      const report = await page.evaluate(()=>feedbackCalls[2]);
+      assert.ok(report.includes(word.trim()) && report.includes('语音缺失') && report.includes('图片不适合'));
+      await page.locator('#feedbackCancel').click();
       await page.close();
     }
   } finally {

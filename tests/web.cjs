@@ -45,7 +45,15 @@ async function checkEdition(browser, url, offline, name) {
     await page.goto(url);
     await ready(page);
     assert.equal(await page.locator('#appVersion').textContent(), ' · ' + version);
-    assert.equal(await page.evaluate(() => typeof Feedback + ':' + typeof window.__TAURI__), 'undefined:undefined');
+    assert.equal(await page.evaluate(() => typeof window.__TAURI__), 'undefined');
+    await page.locator('#reportWord').click();
+    await page.locator('#wordIssues input').first().check();
+    const downloadReport = page.waitForEvent('download');
+    await page.locator('#feedbackSubmit').click();
+    const report = JSON.parse(fs.readFileSync(await (await downloadReport).path(),'utf8'));
+    assert.ok(report.message.includes('语音缺失') && report.message.includes('lernen'));
+    assert.equal(await page.locator('#uploadWordReport').isVisible(), true);
+    await page.locator('#feedbackCancel').click();
     assert.equal(await page.locator('#updateDialog').count(), 0);
     await require('./course-ui.cjs')(page);
     const totals = await page.evaluate(async () => {
