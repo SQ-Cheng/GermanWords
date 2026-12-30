@@ -27,7 +27,7 @@ GermanWords 是离线德语词汇学习工具，提供 Android、Windows 客户�
 
 ## 最新版本与安装
 
-当前正式版为 [4.2.3](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.2.3)。[4.3.0-beta.5 测试版](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.3.0-beta.5) 优化配图卡片布局，支持点击查看大图。
+当前正式版为 [4.2.3](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.2.3)。[4.3.0-beta.6 测试版](https://github.com/SQ-Cheng/GermanWords/releases/tag/v4.3.0-beta.6) 提升卡片配图清晰度，修复 Android 插图显示问题，支持大安装包更新。
 
 **Android：**下载 APK 后按系统提示安装。覆盖升级须使用相同应用签名。
 
