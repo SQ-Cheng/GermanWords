@@ -1,5 +1,8 @@
 // Data operations shared by both clients; no UI or platform dependencies.
 const Vocabulary = (function () {
+  function wordKey(value) {
+    return String(value || '').normalize('NFC').trim().replace(/\*+$/, '').trim();
+  }
   function normalize(value) {
     return String(value || '').trim().toLowerCase().normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
@@ -56,5 +59,5 @@ const Vocabulary = (function () {
     }
     return {words, warnings};
   }
-  return {matches, visibility, studyWords, sourceRoot, selectionKey, readBooks, navigate};
+  return {wordKey, matches, visibility, studyWords, sourceRoot, selectionKey, readBooks, navigate};
 })();

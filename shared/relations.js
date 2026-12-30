@@ -1,11 +1,8 @@
 // Exact lexical lookup; search folding must not merge Arm/arm or umlaut forms.
 const WordRelations = (() => {
-  function key(value) {
-    return String(value || '').normalize('NFC').trim().replace(/\*+$/, '').trim();
-  }
   // Course verbs mark separable prefixes, reflexives and complements.
   function headword(word) {
-    const name = key(word.german);
+    const name = Vocabulary.wordKey(word.german);
     if (!parts(word.type).includes('verb')) return name;
     return name.replace(/^(?:sich|\(sich\)) /, '').replace(/ (?:[a-zäöü/]+\+[AD]\.|als\/zu)$/, '')
       .replace(/^Leid\/tun$/, 'leidtun').replace(/^([a-zäöüß]+)\/([a-zäöüß]+)$/, '$1$2');
@@ -58,9 +55,9 @@ const WordRelations = (() => {
   function grammar(word, entries) {
     const result = [];
     const types = parts(word.type);
-    const governed = (!word.type || types.includes('prep')) && governedCase(key(word.german));
+    const governed = (!word.type || types.includes('prep')) && governedCase(Vocabulary.wordKey(word.german));
     if (governed) result.push(['governedCase', governed]);
-    const name = key(word.german);
+    const name = Vocabulary.wordKey(word.german);
     const course = courses[word.course];
     const preferred = course?.participles.get(name);
     const selected = preferred ? entries.filter(entry => entry.forms.some(form =>
@@ -90,8 +87,8 @@ const WordRelations = (() => {
         }
       }
       if (kind === 'plural' && !values.size && types.includes('noun')) {
-        if (word.plural === '（复数）') values.add(key(word.german));
-        if (/^-(n|en|e|er|s)$/.test(word.plural)) values.add(key(word.german) + word.plural.slice(1));
+        if (word.plural === '（复数）') values.add(Vocabulary.wordKey(word.german));
+        if (/^-(n|en|e|er|s)$/.test(word.plural)) values.add(Vocabulary.wordKey(word.german) + word.plural.slice(1));
       }
       if (values.size === 1) result.push([kind, [...values][0]]);
     }
@@ -116,7 +113,7 @@ const WordRelations = (() => {
     })();
   }
   function isKnown(word, index) {
-    const types = index.get(key(word.word));
+    const types = index.get(Vocabulary.wordKey(word.word));
     return !!types && (!word.pos?.length || !types.size || word.pos.some(type => types.has(type)));
   }
   function preview(word, entries, index) {
@@ -136,5 +133,5 @@ const WordRelations = (() => {
     }
     return result;
   }
-  return {key, headword, lookup, grammar, vocabulary, isKnown, preview};
+  return {headword, lookup, grammar, vocabulary, isKnown, preview};
 })();

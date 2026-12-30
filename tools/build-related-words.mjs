@@ -13,7 +13,8 @@ if (!input || !/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
   throw new Error('Usage: node tools/build-related-words.mjs DUMP.jsonl[.gz] YYYY-MM-DD');
 }
 const parser = vm.runInNewContext(fs.readFileSync(path.join(root, 'shared/parser.js'), 'utf8') + '\nWordParser;', {TextDecoder, Uint8Array, DataView});
-const relations = vm.runInNewContext(fs.readFileSync(path.join(root, 'shared/relations.js'), 'utf8') + '\nWordRelations;');
+const relations = vm.runInNewContext(fs.readFileSync(path.join(root, 'shared/vocabulary.js'), 'utf8') + '\n' +
+  fs.readFileSync(path.join(root, 'shared/relations.js'), 'utf8') + '\nWordRelations;');
 const targets = new Set();
 for (const course of ['german1', 'german2']) {
   const directory = path.join(root, 'shared/words', course);

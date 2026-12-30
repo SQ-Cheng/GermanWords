@@ -39,7 +39,7 @@ const WordPictures = (() => {
     try { localStorage.setItem(preference, String(toggle.checked)); } catch (_) {}
   };
   function show(word) {
-    let name = word && WordRelations.key(word.german);
+    let name = word && Vocabulary.wordKey(word.german);
     if (name === 'See' && word.gender) name = word.gender + ' See';
     const next = files.get(name);
     if (file === next) return;

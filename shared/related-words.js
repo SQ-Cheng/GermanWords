@@ -97,7 +97,7 @@ const RelatedWords = (() => {
   function open() {
     if (!current || document.querySelector('dialog[open], .sidebar.open') || document.body.classList.contains('library-open')) return false;
     beforeOpen();
-    const word = WordRelations.key(current.german);
+    const word = Vocabulary.wordKey(current.german);
     document.getElementById('relatedWordsTitle').textContent = word;
     content.replaceChildren();
     const entries = WordRelations.lookup(current, WordRelationsData, courseId);

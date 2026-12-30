@@ -4,14 +4,15 @@ import assert from 'node:assert/strict';
 
 const read = name => fs.readFileSync(new URL('../shared/' + name, import.meta.url), 'utf8');
 const context = vm.createContext({});
+const vocabulary = vm.runInContext(read('vocabulary.js') + '\nVocabulary;', context);
 const relations = vm.runInContext(read('relations.js') + '\nWordRelations;', context);
 const data = vm.runInContext(read('relations-data.js') + '\nWordRelationsData;', context);
 const lookup = (german, type, gender) => relations.lookup({german, type, gender}, data);
-assert.equal(relations.key('  fahren*  '), 'fahren');
-assert.equal(relations.key('Mu\u0308nder'), 'Münder');
-assert.notEqual(relations.key('Arm'), relations.key('arm'));
-assert.notEqual(relations.key('Mutter'), relations.key('Mütter'));
-assert.notEqual(relations.key('Maße'), relations.key('Masse'));
+assert.equal(vocabulary.wordKey('  fahren*  '), 'fahren');
+assert.equal(vocabulary.wordKey('Mu\u0308nder'), 'Münder');
+assert.notEqual(vocabulary.wordKey('Arm'), vocabulary.wordKey('arm'));
+assert.notEqual(vocabulary.wordKey('Mutter'), vocabulary.wordKey('Mütter'));
+assert.notEqual(vocabulary.wordKey('Maße'), vocabulary.wordKey('Masse'));
 for (const name of ['unknown word', 'toString', '__proto__', '<img src=x onerror=alert(1)>']) assert.equal(lookup(name).length, 0);
 assert.equal(relations.lookup(null, data).length, 0);
 assert.equal(lookup('lernen', '名词').length, 0);
@@ -71,7 +72,7 @@ assert.match(data.source.sha256, /^[0-9a-f]{64}$/);
 assert.equal(data.source.license, 'CC BY-SA 4.0');
 const before = JSON.stringify(data);
 for (const [word, entries] of Object.entries(data.entries)) {
-  assert.equal(relations.key(word), word);
+  assert.equal(vocabulary.wordKey(word), word);
   for (const entry of entries) {
     assert.ok(entry.forms.length || entry.derived.length || entry.related.length);
     assert.ok(entry.derived.length <= 12 && entry.related.length <= 12);

@@ -29,7 +29,7 @@ module.exports = async function checkRelatedWords(page) {
     await page.locator('#cardView').focus();
     await page.keyboard.press('r');
     await page.locator('#relatedWordsDialog').waitFor({state:'visible'});
-    assert.equal(await page.locator('#relatedWordsTitle').textContent(), await page.evaluate(() => WordRelations.key(displayWords[currentIndex].german)));
+    assert.equal(await page.locator('#relatedWordsTitle').textContent(), await page.evaluate(() => Vocabulary.wordKey(displayWords[currentIndex].german)));
     assert.ok(await page.locator('#relatedWordsContent li').count());
     assert.equal(await page.evaluate(() => currentAudio === null && autoPlayTimer === null), true);
     await page.keyboard.press('ArrowRight');
