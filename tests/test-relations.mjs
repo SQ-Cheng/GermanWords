@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {inflateRawSync} from 'node:zlib';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
@@ -84,6 +85,39 @@ for (const [word, entries] of Object.entries(data.entries)) {
   relations.lookup({german:word},data);
 }
 assert.equal(JSON.stringify(data), before, 'queries must not mutate the shared dictionary');
+// Exercise the production loader, including mixed-book identities and course metadata.
+context.WordParser = vm.runInNewContext(read('parser.js') + '\nWordParser;', {TextDecoder, Uint8Array, DataView});
+const files = {};
+for (const course of ['german1','german2']) {
+  const dir = new URL('../shared/words/' + course + '/', import.meta.url);
+  for (const name of fs.readdirSync(dir).filter(name => name.endsWith('.xlsx'))) {
+    files[name] = {name, course, root:'words/' + course, arrayBuffer:() => fs.readFileSync(new URL(name, dir))};
+  }
+}
+const {words} = await vocabulary.readBooks(files, Object.keys(files), inflateRawSync);
+assert.equal(words.length, 961);
+for (const mode of ['test-de','test-zh']) {
+  assert.equal(vocabulary.studyWords(words, '', false, mode).length, words.length);
+}
+const expected = new Map([
+  ['Tag','Tage'], ['Eis','通常用单数'], ['hängen','gehangen'], ['übersetzen','übersetzt'],
+  ['um/ziehen','umgezogen'], ['sich bewegen','bewegt'], ['sich unterhalten','unterhalten'],
+  ['wiederholen','wiederholt'], ['heißen','geheißen']
+]);
+for (const word of words) {
+  const name = vocabulary.wordKey(word.german);
+  const entries = relations.lookup(word, data, word.course);
+  const forms = Object.fromEntries(relations.grammar(word, entries));
+  if (word.sourceBook === '不规则动词.xlsx') {
+    assert.equal(entries.length, 0);
+    assert.deepEqual(forms, {thirdPerson:word.thirdPerson, pastParticiple:word.pastParticiple});
+  } else if (expected.has(name)) {
+    assert.equal(forms.plural || forms.pastParticiple, expected.get(name), name);
+    expected.delete(name);
+  }
+  if (name === 'See') assert.equal(forms.plural, word.gender === 'der' ? 'Seen' : undefined);
+}
+assert.equal(expected.size, 0);
 let reads=0;
 context.WordParser = {
   read:async file=>{reads++;if(file.broken)throw Error('unreadable');return file.words;},
