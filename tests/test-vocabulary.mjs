@@ -48,6 +48,8 @@ await assert.rejects(()=>mixed.readBooks({Empty:{name:'empty.xlsx',words:[]}},['
 console.log('PASS: mixed-book identity/source isolation, legacy single-book IDs, non-mutating enrichment and invalid-book errors.');
 
 const a={id:'a',marked:true}, b={id:'b',marked:false}, c={id:'c',marked:true};
+assert.deepEqual(vocabulary.studyWords([a,b,c], '', true, 'normal', b.id), [a,b,c]);
+assert.deepEqual(vocabulary.studyWords([a,b,c], '', true, 'normal'), [a,c]);
 for(const [words,current,target,expected,expectedIndex] of [
   [[a,b,c],1,2,[a,c],1],
   [[a,b,c],1,0,[a,c],0],

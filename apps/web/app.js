@@ -290,7 +290,7 @@ function processData(words) {
 function refreshDisplayList(keepIndex, selectedId) {
   pauseStudyAudio();
   revealedListIds.clear();
-  displayWords = Vocabulary.studyWords(orderedWords, searchQuery, isFilterActive, currentMode);
+  displayWords = Vocabulary.studyWords(orderedWords, searchQuery, isFilterActive, currentMode, keepIndex ? selectedId : null);
   currentIndex = keepIndex
     ? Math.min(currentIndex, Math.max(0, displayWords.length - 1))
     : 0;

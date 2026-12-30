@@ -265,7 +265,7 @@
       // keepIndex：重新筛选或恢复进度时尽量保留位置
       function refreshDisplayList(keepIndex, selectedId) {
         pauseStudyAudio();
-        displayWords = Vocabulary.studyWords(orderedWords, searchQuery, isFilterActive, currentMode);
+        displayWords = Vocabulary.studyWords(orderedWords, searchQuery, isFilterActive, currentMode, keepIndex ? selectedId : null);
         currentIndex = keepIndex
           ? Math.min(currentIndex, Math.max(0, displayWords.length - 1))
           : 0;

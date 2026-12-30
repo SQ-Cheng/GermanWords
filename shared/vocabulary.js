@@ -17,8 +17,8 @@ const Vocabulary = (function () {
     return {revealed, germanVisible:revealed || mode === 'test-de',
       chineseVisible:revealed || mode === 'test-zh', showRelations:normal};
   }
-  function studyWords(words, query, markedOnly, mode) {
-    return words.filter(word => (!markedOnly || word.marked) &&
+  function studyWords(words, query, markedOnly, mode, retainedId) {
+    return words.filter(word => (!markedOnly || word.marked || (retainedId && word.id === retainedId)) &&
       (mode === 'normal' || word.chinese.trim()) && matches(word, query));
   }
   function sourceRoot(file) {

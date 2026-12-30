@@ -21,6 +21,11 @@ module.exports = async function checkDeferredStars(page) {
     await page.locator('.star-mark').click();
     assert.equal(await page.evaluate(()=>displayWords.length),3,'re-starring before leaving keeps the card');
     await page.locator('.star-mark').click();
+    for (const mode of ['test-zh', 'test-de', 'normal']) {
+      await page.locator('#modeSelect').selectOption(mode);
+      assert.equal(await page.evaluate(()=>displayWords[currentIndex]?.id), ids[1],
+        'switching mode must not dismiss a just-unstarred card');
+    }
     await page.locator('#btnNextCard').click();
     assert.deepEqual(await page.evaluate(()=>({id:displayWords[currentIndex].id,count:displayWords.length})),{id:ids[2],count:2});
     await page.locator('#btnPrevCard').click();
