@@ -31,6 +31,9 @@ const imported = {german:'fahren', type:'动词', thirdPerson:'er fährt', sourc
 assert.deepEqual(Object.fromEntries(relations.grammar(imported, relations.lookup(imported, data))),
   {'thirdPerson':'er fährt', pastParticiple:'gefahren'});
 assert.equal(relations.lookup({...imported, course:'german1'}, data).length, 0);
+const partial = {german:'bringen', type:'动词', pastParticiple:'gebracht (h)'};
+assert.deepEqual(Object.fromEntries(relations.grammar(partial, relations.lookup(partial, data))),
+  {thirdPerson:'bringt', pastParticiple:'gebracht (h)'});
 const adjective = {german:'gut',type:'形容词/副词'};
 assert.equal(relations.lookup(adjective,data,'german1')[0].forms.length,0);
 assert.deepEqual(Array.from(relations.lookup(adjective,data,'german2')[0].forms, form => form.word), ['besser','am besten']);
