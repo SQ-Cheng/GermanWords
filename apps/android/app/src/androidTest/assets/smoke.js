@@ -5,6 +5,9 @@
   try {
     autoPlayEnabled=false;
     pauseStudyAudio();
+    const illustration = new Image();
+    illustration.src = 'pictures/1F913.svg';
+    await illustration.decode();
     isFilterActive=false;
     currentView='card';
     document.getElementById('modeSelect').value='normal';changeMode();

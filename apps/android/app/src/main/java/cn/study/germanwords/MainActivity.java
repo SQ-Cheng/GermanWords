@@ -147,7 +147,8 @@ public class MainActivity extends Activity {
                 input = new FileInputStream(privateFile(path.substring(9)));
             } else throw new IOException("Missing resource");
             String mime = path.endsWith(".html") ? "text/html" : path.endsWith(".css") ? "text/css" :
-                    path.endsWith(".js") ? "application/javascript" : path.endsWith(".json") ? "application/json" : "application/octet-stream";
+                    path.endsWith(".js") ? "application/javascript" : path.endsWith(".json") ? "application/json" :
+                    path.endsWith(".svg") ? "image/svg+xml" : path.endsWith(".webp") ? "image/webp" : "application/octet-stream";
             return new WebResourceResponse(mime, "UTF-8", input);
         } catch (IOException error) {
             return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));

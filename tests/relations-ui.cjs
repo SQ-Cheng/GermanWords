@@ -10,6 +10,16 @@ module.exports = async function checkRelatedWords(page) {
       pauseStudyAudio();
     });
     await page.locator('#wordPicture').evaluate(img=>img.decode());
+    await page.evaluate(async () => {
+      const image = document.getElementById('wordPicture');
+      WordPictures.show({german:'interessant'});
+      await image.decode();
+      image.src = 'data:image/svg+xml,broken';
+    });
+    await page.locator('#showPicture').waitFor({state:'hidden',timeout:2000});
+    assert.equal(await page.locator('.card-details.illustrated').count(),0);
+    await page.evaluate(()=>WordPictures.show(displayWords[currentIndex]));
+    await page.locator('#wordPicture').evaluate(img=>img.decode());
     await page.evaluate(()=>document.getElementById('showPictures').click());
     assert.equal(await page.locator('#wordPicture').getAttribute('src'),null);
     await page.evaluate(()=>document.getElementById('showPictures').click());

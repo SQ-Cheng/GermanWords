@@ -16,7 +16,7 @@ const server = http.createServer((request, response) => {
   if (!pathname.startsWith(prefix) || !target.startsWith(root + path.sep) || !fs.existsSync(target)) {
     response.writeHead(404).end(); return;
   }
-  const mime = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.mp3':'audio/mpeg'};
+  const mime = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.mp3':'audio/mpeg', '.svg':'image/svg+xml', '.webp':'image/webp'};
   response.writeHead(200, {'Content-Type':mime[path.extname(target)] || 'application/octet-stream'});
   fs.createReadStream(target).pipe(response);
 });

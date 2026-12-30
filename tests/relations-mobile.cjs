@@ -21,7 +21,7 @@ const server = http.createServer((request,response) => {
   const target = [path.resolve(web,relative),path.resolve(shared,relative)].find(file =>
     (file.startsWith(web+path.sep) || file.startsWith(shared+path.sep)) && fs.existsSync(file) && fs.statSync(file).isFile());
   if (!target) { response.writeHead(404).end();return; }
-  response.writeHead(200,{'Content-Type':({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.mp3':'audio/mpeg'})[path.extname(target)] || 'application/octet-stream'});
+  response.writeHead(200,{'Content-Type':({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.mp3':'audio/mpeg', '.svg':'image/svg+xml', '.webp':'image/webp'})[path.extname(target)] || 'application/octet-stream'});
   fs.createReadStream(target).pipe(response);
 });
 

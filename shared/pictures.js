@@ -530,6 +530,11 @@ const WordPictures = (() => {
     if (button.hidden) image.removeAttribute('src');
     else image.setAttribute('src', 'pictures/' + file);
   }
+  image.onerror = () => {
+    if (!image.complete || image.naturalWidth) return;
+    file = undefined;
+    render();
+  };
   toggle.onchange = () => {
     render();
     try { localStorage.setItem(preference, String(toggle.checked)); } catch (_) {}
