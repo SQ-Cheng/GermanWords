@@ -19,6 +19,10 @@ module.exports = async function checkRelatedWords(page) {
     });
     await page.locator('#showPicture').waitFor({state:'hidden',timeout:2000});
     assert.equal(await page.locator('.card-details.illustrated').count(),0);
+    await page.evaluate(() => WordPictures.show({german:'sicher', type:'副词'}));
+    assert.equal(await page.locator('#showPicture').isVisible(), true);
+    await page.evaluate(() => WordPictures.show({german:'sicher', type:'形容词/副词等'}));
+    assert.equal(await page.locator('#showPicture').isVisible(), false);
     await page.evaluate(()=>WordPictures.show(displayWords[currentIndex]));
     await page.locator('#wordPicture').evaluate(img=>img.decode());
     await page.evaluate(()=>document.getElementById('showPictures').click());

@@ -50,7 +50,7 @@ const WordPicturesData = [
   ["1F36A.svg", ["Viertel"], "OpenMoji 1F36A"],
   ["1F381.svg", ["bekommen"], "OpenMoji 1F381"],
   ["1F393.svg", ["absolvieren", "Abschlussarbeit"], "OpenMoji 1F393"],
-  ["1F3AF.svg", ["genau", "bestimmt", "unbedingt", "sicher", "versuchen", "erreichen", "bestimmt/sicher"], "OpenMoji 1F3AF"],
+  ["1F3AF.svg", ["genau", "bestimmt", "unbedingt", "副词 sicher", "versuchen", "erreichen", "bestimmt/sicher"], "OpenMoji 1F3AF"],
   ["1F3C1.svg", ["fertig", "schließlich", "beenden", "letzt", "schlie?lich/zuletzt"], "OpenMoji 1F3C1"],
   ["1F3D4.svg", ["erleben"], "OpenMoji 1F3D4"],
   ["1F3DB.svg", ["offiziell", "öffentlich"], "OpenMoji 1F3DB"],

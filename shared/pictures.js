@@ -39,9 +39,10 @@ const WordPictures = (() => {
     try { localStorage.setItem(preference, String(toggle.checked)); } catch (_) {}
   };
   function show(word) {
-    let name = word && Vocabulary.wordKey(word.german);
-    if (name === 'See' && word.gender) name = word.gender + ' See';
-    const next = files.get(name);
+    const name = word && Vocabulary.wordKey(word.german);
+    // Ambiguous headwords may have only qualified mappings, with no generic fallback.
+    const next = word && (files.get(word.gender + ' ' + name) ||
+      files.get(word.type + ' ' + name) || files.get(name));
     if (file === next) return;
     file = next;
     render();
