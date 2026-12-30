@@ -105,6 +105,14 @@ assert.equal(relations.isKnown({word:'lernen',pos:['noun']},index),false);
 assert.equal(relations.isKnown({word:'Masse'},index),false);
 const links = [{derived:[{word:'fahren'},{word:'neu'},{word:'Fahrt'}],related:[{word:'Fahrt'},{word:'Erfahrung'}]}];
 assert.deepEqual(Array.from(relations.preview({german:'fahren*'},links,index),item=>item.word),['Fahrt','Erfahrung']);
+const many = Array.from({length:100}, (_, book) => ({
+  name:book + '.xlsx', words:Array.from({length:100}, (_, row) => ({german:book + '-' + row, type:'名词'}))
+}));
+assert.equal((await relations.vocabulary(many)()).size, 10000);
+const beforeRefresh = reads;
+const refreshed = await relations.vocabulary([...many.slice(1), {name:'0.xlsx', words:[{german:'neu'}]}])();
+assert.equal(reads - beforeRefresh, 1, 'only a replaced workbook is read again');
+assert.ok(!refreshed.has('0-1') && refreshed.has('neu'));
 const replaced=await relations.vocabulary([{name:'new.xlsx',words:[{german:'neu'}]}])();
 assert.equal(relations.isKnown({word:'Lernen',pos:['noun']},replaced),false,'removed imports cannot leave stale highlights');
 console.log('PASS: sourced principal parts and irregular plurals, direct derivations, exact Unicode/case/POS/gender lookup, no guessed words, and immutable data.');

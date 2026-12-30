@@ -94,6 +94,8 @@ const WordRelations = (() => {
     }
     return result;
   }
+  // Retain only headwords and types, never entire parsed workbooks.
+  const bookTerms = new WeakMap();
   // A lazy snapshot of both courses and the current imports; reset on library refresh.
   function vocabulary(files, inflateRaw) {
     let pending;
@@ -101,11 +103,15 @@ const WordRelations = (() => {
       const index = new Map();
       for (const file of files.filter(file => /\.xlsx$/i.test(file.name))) {
         try {
-          const parsed = WordParser.parseSheets(await WordParser.read(file, inflateRaw));
-          for (const word of parsed.words) {
-            const name = headword(word);
+          let terms = bookTerms.get(file);
+          if (!terms) {
+            const parsed = WordParser.parseSheets(await WordParser.read(file, inflateRaw));
+            terms = parsed.words.map(word => [headword(word), parts(word.type)]);
+            bookTerms.set(file, terms);
+          }
+          for (const [name, types] of terms) {
             if (!index.has(name)) index.set(name, new Set());
-            for (const type of parts(word.type)) index.get(name).add(type);
+            for (const type of types) index.get(name).add(type);
           }
         } catch (_) { /* A bad imported book must not block the other books' highlights. */ }
       }
