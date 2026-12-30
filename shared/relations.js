@@ -32,7 +32,7 @@ const WordRelations = (() => {
     }
   };
   function lookup(word, data, courseId) {
-    if (!word || word.thirdPerson || word.pastParticiple) return [];
+    if (!word || (word.course === 'german1' && word.sourceBook === '不规则动词.xlsx')) return [];
     const types = parts(word.type);
     const name = headword(word);
     const entries = Object.prototype.hasOwnProperty.call(data.entries, name) ? data.entries[name] : [];
@@ -56,12 +56,6 @@ const WordRelations = (() => {
     return '';
   }
   function grammar(word, entries) {
-    if (word.thirdPerson || word.pastParticiple) {
-      return [
-        ['第三人称单数（现在时）', word.thirdPerson],
-        ['第二分词', word.pastParticiple]
-      ].filter(([, value]) => value);
-    }
     const result = [];
     const types = parts(word.type);
     const governed = (!word.type || types.includes('prep')) && governedCase(key(word.german));
@@ -76,6 +70,12 @@ const WordRelations = (() => {
       ['现在时（er/sie/es）', '第三人称单数（现在时）'], ['第二分词', '第二分词'],
       ['比较级', '比较级'], ['最高级', '最高级']
     ]) {
+      const supplied = source === '现在时（er/sie/es）' ? word.thirdPerson
+        : source === '第二分词' ? word.pastParticiple : '';
+      if (supplied) {
+        result.push([label, supplied]);
+        continue;
+      }
       const values = new Set();
       for (const entry of selected) {
         const form = entry.forms.find(form => form.label === source);

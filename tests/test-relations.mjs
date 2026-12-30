@@ -25,6 +25,10 @@ assert.ok(lookup('Mund', '名词', 'der').every(entry => entry.genders.includes(
 assert.ok(lookup('Mund', '名词', 'die').every(entry => entry.genders.includes('die')));
 assert.ok(lookup('Freund', '名词', 'der')[0].forms.some(form => form.word === 'Freunde'));
 assert.ok(lookup('Anzug', '名词', 'der')[0].forms.some(form => form.word === 'Anzüge'));
+const imported = {german:'fahren', type:'动词', thirdPerson:'er fährt', sourceBook:'不规则动词.xlsx'};
+assert.deepEqual(Object.fromEntries(relations.grammar(imported, relations.lookup(imported, data))),
+  {'第三人称单数（现在时）':'er fährt', 第二分词:'gefahren'});
+assert.equal(relations.lookup({...imported, course:'german1'}, data).length, 0);
 const adjective = {german:'gut',type:'形容词/副词'};
 assert.equal(relations.lookup(adjective,data,'german1')[0].forms.length,0);
 assert.deepEqual(Array.from(relations.lookup(adjective,data,'german2')[0].forms, form => form.word), ['besser','am besten']);

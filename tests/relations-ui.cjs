@@ -101,7 +101,7 @@ module.exports = async function checkRelatedWords(page) {
       assert.deepEqual(await preview.locator('small').allTextContents(),labels);
     }
     await page.evaluate(() => RelatedWords.setWord({german:'fahren',type:'动词',
-      thirdPerson:'fährt',pastParticiple:'gefahren (s)'}));
+      course:'german1',sourceBook:'不规则动词.xlsx',thirdPerson:'fährt',pastParticiple:'gefahren (s)'}));
     assert.deepEqual(await preview.locator('span').evaluateAll(items=>items.map(item=>item.firstChild.data)),['fährt','gefahren (s)']);
     await page.locator('#openRelations').click();
     assert.equal(await panel.locator('details').count(),0);
