@@ -2,6 +2,8 @@
 import base64
 import json
 import shutil
+import subprocess
+import sys
 import unittest
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -27,6 +29,7 @@ class PageAssets(HTMLParser):
 
 class WebBundle(unittest.TestCase):
     def test_complete_offline_archive(self):
+        subprocess.run([sys.executable, ROOT / 'tools/build-web.py'], check=True)
         version = json.loads((ROOT / 'shared/app-config.json').read_text(encoding='utf-8'))['versionName']
         with zipfile.ZipFile(ROOT / f'output/web/GermanWords-Web-{version}.zip') as bundle:
             names = bundle.namelist()

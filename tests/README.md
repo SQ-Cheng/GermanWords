@@ -50,7 +50,6 @@ Windows 桌面迁移后，先运行 `python tools/build-windows.py`，再测试�
 免安装浏览器版使用同一套锁定依赖。在仓库根目录执行：
 
 ```powershell
-python tools/build-web.py
 pnpm --dir tests install --frozen-lockfile
 pnpm --dir tests exec playwright install firefox webkit
 pnpm --dir tests test:web
@@ -58,7 +57,7 @@ pnpm --dir tests test:web
 
 Windows 上的 Chromium 使用本机 Edge，其他系统先执行 `pnpm --dir tests exec playwright install chromium`；Firefox 与 WebKit 由 Playwright 安装。可在安装和运行时使用相同的 `PLAYWRIGHT_BROWSERS_PATH` 自定义浏览器存放位置。浏览器二进制、Node 依赖和测试服务不会进入应用包。
 
-构建后先运行 `python tests/test_web_bundle.py`，验证 ZIP 中 19 份词表、459 份录音与公共原件逐字节一致，嵌入 XLSX 数据也一致，确认不含原生适配/配置，再解压到忽略的临时目录。`web.cjs` 对该解压包执行三种引擎的本地文件与 HTTP 子目录回归；临时 HTTP 服务仅用于测试，生产使用无需服务。覆盖 460 词/例句/录音匹配、真实播放与变速、搜索、自测、列表、备份导入导出及校验、重载保存、存储不可写降级、静音预览、快捷键、文件导入及 480–1280px/大字号布局。学习过程断言无外部请求；反馈/更新只验证外链，不提交数据。需要实际显示浏览器窗口时执行 `node tests/web.cjs --headed`。
+`pnpm --dir tests test:web` 自动运行 `python tests/test_web_bundle.py` 构建并解压当前源码的网页版，验证 ZIP 中 19 份词表、459 份录音与公共原件逐字节一致，嵌入 XLSX 数据也一致，确认不含原生适配/配置，再解压到忽略的临时目录。`web.cjs` 对该解压包执行三种引擎的本地文件与 HTTP 子目录回归；临时 HTTP 服务仅用于测试，生产使用无需服务。覆盖两门课程的词表/例句/录音匹配、真实播放与变速、搜索、自测、列表、备份导入导出及校验、重载保存、存储不可写降级、静音预览、快捷键、文件导入及 480–1280px/大字号布局。学习过程断言无外部请求；反馈/更新只验证外链，不提交数据。需要实际显示浏览器窗口时执行 `node tests/web.cjs --headed`。
 
 `course-ui.cjs` 供浏览器回归与真实 Tauri 回归复用，实际操作课程选择器，验证德语（2）的 9 份词表、381 个唯一词条、缺失录音状态、课程星标隔离、重启恢复和新旧备份兼容。两种桌面测试分别通过真实文件输入导入词表，验证切换两门课程后导入键与星标保持。Android 设备入口通过触摸和系统选择控件切换课程，检查导入词表/星标全局有效、200% 字号的德语（2）长词和课程菜单边界；测试组件仍仅在独立测试 APK 中。
 
@@ -69,6 +68,8 @@ Windows 上的 Chromium 使用本机 Edge，其他系统先执行 `pnpm --dir te
 旧 PowerShell 更新器已随架构迁移移除，不再维护其测试；历史验证记录保留。当前安装器、真实云盘升级和验证边界见 `artifacts/windows-desktop-verification.md`。
 
 合并前 P2 回归：`test-desktop.mjs` 检查备份的内存存储回退、同步启动目录及按需读取错误；引擎测试检查过期读取不能覆盖切换后的课程。Android 引擎测试检查主题/语速备份、旧格式兼容和非法字段不覆盖。真机入口还运行 `UpdateChecks`，验证更新信息签名、待安装记录跨管理器恢复、过期任务拒绝保存、损坏缓存拒绝及取消清理，不打开系统安装器。
+
+`python -m unittest discover -s tests` 运行发布工具和 Web 打包测试。Windows 安装器与设备测试单独运行。
 
 发布工具回归执行 `python tests/test_updates.py`，无需上传权限或真实私钥。完整签名测试需要官方 Minisign（PATH 或 `MINISIGN`），没有安装时会明确跳过该测试。Rust 重定向策略执行 `cargo test --locked`（在 `apps/windows/src-tauri/`），静态检查执行 `cargo clippy --locked -- -D warnings`。
 

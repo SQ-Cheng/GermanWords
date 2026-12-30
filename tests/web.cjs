@@ -237,6 +237,8 @@ async function checkEdition(browser, url, offline, name) {
 }
 
 (async () => {
+  require('node:child_process').execFileSync(process.env.PYTHON || 'python',
+    [path.join(__dirname, 'test_web_bundle.py')], {stdio:'inherit'});
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   const httpURL=`http://127.0.0.1:${server.address().port}${encodeURI(prefix)}index.html`;
   try {
